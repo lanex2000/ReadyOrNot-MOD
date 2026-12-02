@@ -1,0 +1,17 @@
+# 第三方二进制与下载件不入库
+tools/fmodel/
+tools/hexeditor/
+tools/sysinternals/
+tools/ue4ss/
+tools/*.zip
+tools/*.exe
+tools/*.dll
+tools/uassetapi/cli/bin/
+tools/uassetapi/cli/obj/
+
+# 解包素材与产物
+work/lists/
+work/test-paks/
+out/*.pak
+build/**/*.uasset
+build/**/*.uexp
