@@ -126,7 +126,6 @@ RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, New
     end)
 end)
 
-local tickCount = 0
 local function tick()
     ExecuteWithDelay(1000, function()
         local ok, err = pcall(function()
@@ -139,8 +138,7 @@ local function tick()
                 end
             end
             heal()
-            tickCount = tickCount + 1
-            if tickCount % 3 == 0 then trackSwat() end
+            trackSwat()
         end)
         if not ok then log("循环异常: %s", tostring(err)) end
         tick()
