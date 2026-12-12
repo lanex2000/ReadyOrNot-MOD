@@ -8,7 +8,8 @@
 
 - tools\  repak.exe(读写 pak v11)、repak.zip、oo2core_9_win64.dll(Oodle 解压，repak 需要)；uassetapi\cli\ = 自建 UAssetAPI 命令行(资产转 JSON 与回写，已验往返一致)；UAssetGUI.exe 弃用(本机启动即崩)；fmodel\、hexeditor\、sysinternals\、ue4ss\ 逐件约定见 tools\README.md
 - work\   解包素材。vanilla2\ = 旧版官方 BasePlayer 原始件，mod300hp\ = 300HP mod 解出的件，upd-baseplayer\ = 2026-12-04 更新后的新版官方件，lists\ = pakchunk0/99 全路径清单(各 39 万行/1 万余行)
-- build\  构建源目录(build\hp400\ 等)，按游戏内原路径摆放，供 repak pack
+- build\  旧构建源(build\hp400\)，仅留档；现行解包源在 mods\v1–v4
+- mods\   分版本解包源(v1–v4)与 Lua 源码，可直接 repak pack
 - out\    产出的 mod 包，命名 pakchunkNN-名称_P.pak
 
 ## 已核实的环境事实
@@ -50,14 +51,14 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 
 - out\pakchunk1500-RoN_HP400_P.pak：按 2026-11-24 旧版基线(uexp 25610)构建，BasePlayer 血量 160 → 400（改 .uexp 两个 float，2 字节）。2026-12-04 游戏更新后新版 uexp 为 25624、血量偏移移到 @3988/@3992，此包已过期，进游戏会把新版对同一资产的其它改动一并回退，勿直接使用
 - 新版官方原版件在 work\upd-baseplayer\(bp_new.uexp 25624，sha256 1dc02143…)，尚未按新偏移重打；构建源 build\hp400\ 仍是旧基线
-- out\pakchunk1600-RoN_Custom_P.pak：2026-12-12 整合包(人数/血量/护甲/插槽/投掷物)，chunk 1600 高于现有全部改同一资产的包，已装进游戏 Content 根；数值与未覆盖项见 docs\工作记录.md 第十节
+- out\pakchunk1600-RoN_Custom_P.pak：2026-12-12 整合包 v4(安全版)，源在 mods\v4；chunk 1600 高于现有改同一资产的包，已装进游戏 Content\Paks\mods\；v1–v3 历史与差异见 mods\README.md
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
 ## 安装与卸载
 
-- 装：把 `out\pakchunk1600-RoN_Custom_P.pak` 复制到 `ReadyOrNot\Content\` 根(与其它 mod 同位置)
+- 装：把 `out\pakchunk1600-RoN_Custom_P.pak` 复制到 `ReadyOrNot\Content\Paks\mods\`
 - 先清 `Content\Paks\mods\` 里的同名旧包，否则游戏会加载旧包(2026-12-12 实测踩过)
-- 卸：删除该 pak 即可；Lua 部分源码在 `mod\RoNCombatTweaks\main.lua`，当前禁用(`mods.txt` 里 `RoNCombatTweaks : 0`)
+- 卸：删除该 pak 即可；Lua 源码在 `mods\RoNCombatTweaks\main.lua`，当前禁用(`mods.txt` 里 `RoNCombatTweaks : 0`)
 
 ## UE4SS 探测结论
 
