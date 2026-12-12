@@ -2,6 +2,8 @@
 
 自用工作目录。工具、解包素材、产出包都收在这里，不再散落到 Tools 与 Cache。
 
+远端(私有)：https://github.com/lanex2000/ReadyOrNot-MOD
+
 ## 结构
 
 - tools\  repak.exe(读写 pak v11)、repak.zip、oo2core_9_win64.dll(Oodle 解压，repak 需要)；uassetapi\cli\ = 自建 UAssetAPI 命令行(资产转 JSON 与回写，已验往返一致)；UAssetGUI.exe 弃用(本机启动即崩)；fmodel\、hexeditor\、sysinternals\、ue4ss\ 逐件约定见 tools\README.md
