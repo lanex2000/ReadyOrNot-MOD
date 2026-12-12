@@ -73,8 +73,12 @@ local function probePawn(pawn)
     dumpAll(cm, "CharacterMovement")
     local comp = findObjProp(pawn, "health")
     if comp then dumpAll(comp.value, "health(" .. comp.name .. ")") else log("没有 health 组件属性") end
+    local inv = findObjProp(pawn, "inventory")
+    if inv then dumpAll(inv.value, "inventory(" .. inv.name .. ")") else log("没有 inventory 组件属性") end
     local wpn = findObjProp(pawn, "weapon")
     if wpn then dumpAll(wpn.value, "weapon(" .. wpn.name .. ")") else log("没有 weapon 组件属性") end
+    local hud = FindFirstOf("HUD")
+    if valid(hud) then dumpAll(hud, "HUD") else log("没有 HUD 对象") end
 end
 
 local function probePC(pc)
@@ -84,6 +88,20 @@ local function probePC(pc)
 end
 
 local TARGET_HP = 3000.0
+local TARGET_WALK = 450.0
+
+local function raiseMove(pawn)
+    local cm
+    pcall(function() cm = pawn.CharacterMovement end)
+    if not valid(cm) then return end
+    local before
+    pcall(function() before = cm.MaxWalkSpeed end)
+    pcall(function() cm.MaxWalkSpeed = TARGET_WALK end)
+    if not pawn.__walkDone then
+        pawn.__walkDone = true
+        log("移速 MaxWalkSpeed: %s -> %s", tostring(before), tostring(TARGET_WALK))
+    end
+end
 local tracked = {}
 
 local function raiseCap(comp)
@@ -116,7 +134,12 @@ local function heal()
             local cur, mx
             local ok = pcall(function() cur = rec.comp.Resource; mx = rec.comp.MaxResource end)
             if ok and type(cur) == "number" and type(mx) == "number" and cur < mx then
-                pcall(function() rec.comp.Resource = math.min(mx, cur + mx * 0.05) end)
+                local nv = math.min(mx, cur + mx * 0.05)
+                pcall(function() rec.comp.Resource = nv end)
+                rec.healCount = (rec.healCount or 0) + 1
+                if rec.healCount <= 10 or rec.healCount % 20 == 0 then
+                    log("回血日志 %s: %s -> %s", tostring(key):sub(-40), tostring(cur), tostring(nv))
+                end
             end
         end
     end
@@ -153,6 +176,7 @@ local function tick()
                 local pawn = pc.Pawn
                 if valid(pawn) then
                     probePawn(pawn)
+                    raiseMove(pawn)
                     track(pawn, "玩家")
                 end
             end
