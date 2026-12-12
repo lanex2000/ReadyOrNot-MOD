@@ -1,7 +1,6 @@
--- RoNCombatTweaks v3 2026-12-12
--- 按现成模组写法重写: ClientRestart 钩子 + 全程 IsValid 判空 + pcall 兜底
+-- RoNCombatTweaks v4 2026-12-12
+-- 全量探针版: 打印玩家/PC/血量组件/移动组件/武器 的全部属性
 
-local UEHelpers = require("UEHelpers")
 local TAG = "[RoNTweaks]"
 local function log(fmt, ...) print(TAG .. " " .. string.format(fmt, ...) .. "\n") end
 local function valid(o) return o ~= nil and o:IsValid() end
@@ -12,6 +11,38 @@ local function eachProperty(obj, fn)
         cls:ForEachProperty(fn)
         cls = cls:GetSuperStruct()
     end
+end
+
+local function dumpAll(obj, label)
+    if not valid(obj) then log("全量探针 %s: 无效对象", label); return end
+    log("全量探针 %s: %s", label, obj:GetClass():GetFullName())
+    eachProperty(obj, function(prop)
+        local n = prop:GetFName():ToString()
+        local ty = prop:GetClass():GetFName():ToString()
+        local v
+        pcall(function() v = obj[n] end)
+        local s = tostring(v)
+        if #s > 90 then s = s:sub(1, 90) .. "..." end
+        log("  %s (%s) = %s", n, ty, s)
+    end)
+end
+
+local function getPC()
+    local list
+    local ok = pcall(function() list = FindAllOf("PlayerController") end)
+    if not ok or not list then return nil end
+    for _, pc in pairs(list) do
+        if valid(pc) then
+            local pawn
+            pcall(function() pawn = pc.Pawn end)
+            if valid(pawn) then
+                local isp = false
+                pcall(function() isp = pawn:IsPlayerControlled() end)
+                if isp then return pc end
+            end
+        end
+    end
+    return nil
 end
 
 local function findObjProp(obj, pattern)
@@ -29,20 +60,38 @@ local function findObjProp(obj, pattern)
     return found
 end
 
-local function healthFields(comp)
-    local cur, max = nil, nil
-    eachProperty(comp, function(prop)
-        if prop:IsA(PropertyTypes.FloatProperty) then
-            local n = prop:GetFName():ToString()
-            local l = n:lower()
-            if l == "health" or l == "currenthealth" or l == "current_health" then cur = n end
-            if l == "maxhealth" or l == "max_health" or l == "maximumhealth" then max = n end
-        end
-    end)
-    return cur, max
+local probedPawn, probedPC = {}, false
+
+local function probePawn(pawn)
+    local key
+    pcall(function() key = pawn:GetFullName() end)
+    if not key or probedPawn[key] then return end
+    probedPawn[key] = true
+    dumpAll(pawn, "pawn")
+    local cm
+    pcall(function() cm = pawn.CharacterMovement end)
+    dumpAll(cm, "CharacterMovement")
+    local comp = findObjProp(pawn, "health")
+    if comp then dumpAll(comp.value, "health(" .. comp.name .. ")") else log("没有 health 组件属性") end
+    local wpn = findObjProp(pawn, "weapon")
+    if wpn then dumpAll(wpn.value, "weapon(" .. wpn.name .. ")") else log("没有 weapon 组件属性") end
 end
 
+local function probePC(pc)
+    if probedPC then return end
+    probedPC = true
+    dumpAll(pc, "PlayerController")
+end
+
+local TARGET_HP = 3000.0
 local tracked = {}
+
+local function raiseCap(comp)
+    pcall(function() comp.MaxResourceLimit = TARGET_HP end)
+    pcall(function() comp.MaxResource = TARGET_HP end)
+    pcall(function() comp.OriginalMaxResource = TARGET_HP end)
+    pcall(function() comp.Resource = TARGET_HP end)
+end
 
 local function track(pawn, label)
     if not valid(pawn) then return end
@@ -50,43 +99,12 @@ local function track(pawn, label)
     local ok = pcall(function() key = pawn:GetFullName() end)
     if not ok or not key or tracked[key] then return end
     local comp = findObjProp(pawn, "health")
-    if not comp then log("%s %s 未找到血量组件", label, pawn:GetClass():GetFullName()); return end
-    local cur, max = healthFields(comp.value)
-    tracked[key] = { pawn = pawn, comp = comp.value, cur = cur, max = max }
-    log("%s %s 血量字段 current=%s max=%s", label, pawn:GetClass():GetFullName(), tostring(cur), tostring(max))
-end
-
-local function applyPlayer(pawn)
-    if not valid(pawn) then return end
-    local isPlayer = false
-    local ok = pcall(function() isPlayer = pawn:IsPlayerControlled() end)
-    if not ok or not isPlayer then return end
-    if pawn.__ronTweaked then return end
-    pawn.__ronTweaked = true
-    log("玩家: %s", pawn:GetClass():GetFullName())
-    eachProperty(pawn, function(prop)
-        if prop:IsA(PropertyTypes.FloatProperty) then
-            local n = prop:GetFName():ToString()
-            local v
-            local got = pcall(function() v = pawn[n] end)
-            if got and type(v) == "number" then
-                if n == "RunSpeed" then pcall(function() pawn[n] = v * 1.6 end); log("移速 %s: %s -> %s", n, v, v * 1.6)
-                elseif n == "WalkSpeedMultiplier" then pcall(function() pawn[n] = 1.4 end); log("移速 %s -> 1.4", n)
-                elseif n == "RecoilSpeed" then pcall(function() pawn[n] = v * 2.0 end); log("后坐恢复 %s: %s -> %s", n, v, v * 2.0) end
-            end
-        end
-    end)
-    local wpn = findObjProp(pawn, "weapon")
-    if not wpn then log("武器属性未找到, 后坐力待补"); return end
-    eachProperty(wpn.value, function(prop)
-        if prop:IsA(PropertyTypes.FloatProperty) then
-            local n = prop:GetFName():ToString()
-            if n:lower():find("recoil", 1, true) then
-                local v
-                local got = pcall(function() v = wpn.value[n] end)
-                if got and type(v) == "number" and v ~= 0 then pcall(function() wpn.value[n] = v * 0.35 end); log("武器 %s: %s -> %s", n, v, v * 0.35) end
-            end
-        end
+    if not comp then log("%s 无 health 组件", label); return end
+    raiseCap(comp.value)
+    tracked[key] = { pawn = pawn, comp = comp.value }
+    pcall(function()
+        log("%s 血量应用后: Resource=%s MaxResource=%s MaxResourceLimit=%s", label,
+            tostring(comp.value.Resource), tostring(comp.value.MaxResource), tostring(comp.value.MaxResourceLimit))
     end)
 end
 
@@ -94,11 +112,11 @@ local function heal()
     for key, rec in pairs(tracked) do
         if not valid(rec.pawn) or not valid(rec.comp) then
             tracked[key] = nil
-        elseif rec.cur and rec.max then
-            local mx, cu
-            local ok = pcall(function() mx = rec.comp[rec.max]; cu = rec.comp[rec.cur] end)
-            if ok and type(mx) == "number" and type(cu) == "number" then
-                pcall(function() rec.comp[rec.cur] = math.min(mx, cu + mx * 0.05) end)
+        else
+            local cur, mx
+            local ok = pcall(function() cur = rec.comp.Resource; mx = rec.comp.MaxResource end)
+            if ok and type(cur) == "number" and type(mx) == "number" and cur < mx then
+                pcall(function() rec.comp.Resource = math.min(mx, cur + mx * 0.05) end)
             end
         end
     end
@@ -122,18 +140,19 @@ RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, New
     ExecuteWithDelay(1500, function()
         if not valid(pc) then return end
         local pawn = pc.Pawn
-        if valid(pawn) then applyPlayer(pawn); track(pawn, "玩家") end
+        if valid(pawn) then probePawn(pawn); track(pawn, "玩家") end
     end)
 end)
 
 local function tick()
     ExecuteWithDelay(1000, function()
         local ok, err = pcall(function()
-            local pc = UEHelpers.GetPlayerController()
+            local pc = getPC()
             if valid(pc) then
+                probePC(pc)
                 local pawn = pc.Pawn
                 if valid(pawn) then
-                    applyPlayer(pawn)
+                    probePawn(pawn)
                     track(pawn, "玩家")
                 end
             end
@@ -145,4 +164,5 @@ local function tick()
     end)
 end
 
+log("脚本已加载 v4(全量探针)")
 tick()
