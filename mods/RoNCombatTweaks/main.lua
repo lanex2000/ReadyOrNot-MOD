@@ -1,19 +1,14 @@
--- RoNCombatTweaks v2 2026-12-12
--- 玩家与 SWAT AI 回血、玩家移速/后坐力; 全部读数写 UE4SS.log
+-- RoNCombatTweaks v3 2026-12-12
+-- 按现成模组写法重写: ClientRestart 钩子 + 全程 IsValid 判空 + pcall 兜底
 
 local UEHelpers = require("UEHelpers")
 local TAG = "[RoNTweaks]"
 local function log(fmt, ...) print(TAG .. " " .. string.format(fmt, ...) .. "\n") end
-
-local function safe(fn, ...)
-    local ok, a = pcall(fn, ...)
-    if not ok then return nil, tostring(a) end
-    return a
-end
+local function valid(o) return o ~= nil and o:IsValid() end
 
 local function eachProperty(obj, fn)
     local cls = obj:GetClass()
-    while cls and cls:IsValid() do
+    while valid(cls) do
         cls:ForEachProperty(fn)
         cls = cls:GetSuperStruct()
     end
@@ -25,15 +20,16 @@ local function findObjProp(obj, pattern)
         if prop:IsA(PropertyTypes.ObjectProperty) then
             local name = prop:GetFName():ToString()
             if name:lower():find(pattern, 1, true) then
-                local v = safe(function() return obj[name] end)
-                if v and v:IsValid() then found = { name = name, value = v }; return true end
+                local v
+                local ok = pcall(function() v = obj[name] end)
+                if ok and valid(v) then found = { name = name, value = v }; return true end
             end
         end
     end)
     return found
 end
 
-local function healthFieldNames(comp)
+local function healthFields(comp)
     local cur, max = nil, nil
     eachProperty(comp, function(prop)
         if prop:IsA(PropertyTypes.FloatProperty) then
@@ -46,103 +42,109 @@ local function healthFieldNames(comp)
     return cur, max
 end
 
-local Tracked = {}
+local tracked = {}
 
-local function className(obj)
-    local s = safe(function() return obj:GetClass():GetFullName() end)
-    return s or "?"
-end
-
-local function isSwatLike(pawn)
-    local s = className(pawn):lower()
-    return s:find("swat", 1, true) ~= nil
-end
-
-local function isPlayerPawn(pawn)
-    return safe(function() return pawn:IsPlayerControlled() end) == true
-end
-
-local function discover(pawn, reason)
-    if not pawn or not pawn:IsValid() then return end
-    local key = safe(function() return pawn:GetFullName() end)
-    if not key then return end
-    if Tracked[key] then return end
+local function track(pawn, label)
+    if not valid(pawn) then return end
+    local key
+    local ok = pcall(function() key = pawn:GetFullName() end)
+    if not ok or not key or tracked[key] then return end
     local comp = findObjProp(pawn, "health")
-    if not comp then
-        log("%s %s 未找到血量组件", reason, className(pawn))
-        return
-    end
-    local cur, max = healthFieldNames(comp.value)
-    Tracked[key] = { pawn = pawn, comp = comp.value, cur = cur, max = max, name = className(pawn) }
-    log("%s %s 血量字段 current=%s max=%s", reason, className(pawn), tostring(cur), tostring(max))
-    if cur and max then
-        local mx = safe(function() return comp.value[max] end)
-        if type(mx) == "number" then safe(function() comp.value[cur] = mx end) end
-    end
+    if not comp then log("%s %s 未找到血量组件", label, pawn:GetClass():GetFullName()); return end
+    local cur, max = healthFields(comp.value)
+    tracked[key] = { pawn = pawn, comp = comp.value, cur = cur, max = max }
+    log("%s %s 血量字段 current=%s max=%s", label, pawn:GetClass():GetFullName(), tostring(cur), tostring(max))
 end
 
-local function tweakPlayer(pawn)
-    if not pawn or not pawn:IsValid() or not isPlayerPawn(pawn) then return end
+local function applyPlayer(pawn)
+    if not valid(pawn) then return end
+    local isPlayer = false
+    local ok = pcall(function() isPlayer = pawn:IsPlayerControlled() end)
+    if not ok or not isPlayer then return end
     if pawn.__ronTweaked then return end
     pawn.__ronTweaked = true
-    log("玩家角色: %s", className(pawn))
+    log("玩家: %s", pawn:GetClass():GetFullName())
     eachProperty(pawn, function(prop)
         if prop:IsA(PropertyTypes.FloatProperty) then
             local n = prop:GetFName():ToString()
-            local v = safe(function() return pawn[n] end)
-            if type(v) == "number" then
-                if n == "RunSpeed" then safe(function() pawn[n] = v * 1.6 end); log("移速 %s: %s -> %s", n, v, v * 1.6)
-                elseif n == "WalkSpeedMultiplier" then safe(function() pawn[n] = 1.4 end); log("移速 %s: %s -> 1.4", n, v)
-                elseif n == "RecoilSpeed" then safe(function() pawn[n] = v * 2.0 end); log("后坐恢复 %s: %s -> %s", n, v, v * 2.0) end
+            local v
+            local got = pcall(function() v = pawn[n] end)
+            if got and type(v) == "number" then
+                if n == "RunSpeed" then pcall(function() pawn[n] = v * 1.6 end); log("移速 %s: %s -> %s", n, v, v * 1.6)
+                elseif n == "WalkSpeedMultiplier" then pcall(function() pawn[n] = 1.4 end); log("移速 %s -> 1.4", n)
+                elseif n == "RecoilSpeed" then pcall(function() pawn[n] = v * 2.0 end); log("后坐恢复 %s: %s -> %s", n, v, v * 2.0) end
             end
         end
     end)
     local wpn = findObjProp(pawn, "weapon")
-    if wpn then
-        eachProperty(wpn.value, function(prop)
-            if prop:IsA(PropertyTypes.FloatProperty) then
-                local n = prop:GetFName():ToString()
-                if n:lower():find("recoil", 1, true) then
-                    local v = safe(function() return wpn.value[n] end)
-                    if type(v) == "number" and v ~= 0 then safe(function() wpn.value[n] = v * 0.35 end); log("武器 %s: %s -> %s", n, v, v * 0.35) end
-                end
+    if not wpn then log("武器属性未找到, 后坐力待补"); return end
+    eachProperty(wpn.value, function(prop)
+        if prop:IsA(PropertyTypes.FloatProperty) then
+            local n = prop:GetFName():ToString()
+            if n:lower():find("recoil", 1, true) then
+                local v
+                local got = pcall(function() v = wpn.value[n] end)
+                if got and type(v) == "number" and v ~= 0 then pcall(function() wpn.value[n] = v * 0.35 end); log("武器 %s: %s -> %s", n, v, v * 0.35) end
             end
-        end)
-    else
-        log("玩家武器属性未找到, 后坐力待补")
-    end
+        end
+    end)
 end
 
-local function healAll()
-    for key, rec in pairs(Tracked) do
-        if rec.pawn and rec.pawn:IsValid() and rec.cur and rec.max then
-            local mx = safe(function() return rec.comp[rec.max] end)
-            local cu = safe(function() return rec.comp[rec.cur] end)
-            if type(mx) == "number" and type(cu) == "number" then
-                safe(function() rec.comp[rec.cur] = math.min(mx, cu + mx * 0.05) end)
+local function heal()
+    for key, rec in pairs(tracked) do
+        if not valid(rec.pawn) or not valid(rec.comp) then
+            tracked[key] = nil
+        elseif rec.cur and rec.max then
+            local mx, cu
+            local ok = pcall(function() mx = rec.comp[rec.max]; cu = rec.comp[rec.cur] end)
+            if ok and type(mx) == "number" and type(cu) == "number" then
+                pcall(function() rec.comp[rec.cur] = math.min(mx, cu + mx * 0.05) end)
             end
-        else
-            Tracked[key] = nil
         end
     end
 end
 
+local function trackSwat()
+    local all
+    local ok = pcall(function() all = FindAllOf("Character") end)
+    if not ok or not all then return end
+    for _, obj in pairs(all) do
+        if valid(obj) then
+            local cls = ""
+            pcall(function() cls = obj:GetClass():GetFullName():lower() end)
+            if cls:find("swat", 1, true) then track(obj, "SWAT") end
+        end
+    end
+end
+
+RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, NewPawn)
+    local pc = self:get()
+    ExecuteWithDelay(1500, function()
+        if not valid(pc) then return end
+        local pawn = pc.Pawn
+        if valid(pawn) then applyPlayer(pawn); track(pawn, "玩家") end
+    end)
+end)
+
+local tickCount = 0
 local function tick()
     ExecuteWithDelay(1000, function()
-        safe(function()
+        local ok, err = pcall(function()
             local pc = UEHelpers.GetPlayerController()
-            local pawn = pc and pc.Pawn
-            if pawn then tweakPlayer(pawn); discover(pawn, "玩家") end
+            if valid(pc) then
+                local pawn = pc.Pawn
+                if valid(pawn) then
+                    applyPlayer(pawn)
+                    track(pawn, "玩家")
+                end
+            end
+            heal()
+            tickCount = tickCount + 1
+            if tickCount % 3 == 0 then trackSwat() end
         end)
-        safe(healAll)
+        if not ok then log("循环异常: %s", tostring(err)) end
         tick()
     end)
 end
-
-NotifyOnNewObject("/Script/Engine.Character", function(obj)
-    ExecuteWithDelay(2000, function()
-        if isPlayerPawn(obj) then discover(obj, "玩家(新)") elseif isSwatLike(obj) then discover(obj, "SWAT") end
-    end)
-end)
 
 tick()
