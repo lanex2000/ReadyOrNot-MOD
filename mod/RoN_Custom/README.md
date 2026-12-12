@@ -1,29 +1,29 @@
-# RoN_Custom 解包源
+# RoN_Custom 分版本解包源
 
-这是 `out\pakchunk1600-RoN_Custom_P.pak` 的解包内容,可直接改、可直接重打
+每个版本都是完整可重打的 `ReadyOrNot/` 树,v1 到 v4 的差异如下
 
-## 改动清单
+| 版本 | 文件数 | 做了什么 | 状态 |
+| --- | --- | --- | --- |
+| v1 | 22 | 嫌犯 30/20、平民 25/15、陷阱 20/20；嫌犯 400、SWAT 2000、平民 300；玩家 1500；陶瓷插板、三件护甲插槽、防毒面罩、闪光/毒气/震撼 40 米 | 未实测 |
+| v2 | 30 | v1 基础上加 4 件头盔(标准/无配件/夜视/护目镜)耐久；难度表加嫌犯反应 0.8s、锁定 0.5s、每 10 米丢 0.35 度 | 未实测 |
+| v3 | 50 | 嫌犯 99/50、SWAT 3000、玩家 3000；补齐凯夫拉/钢板吸收、其余头盔、烟雾/破片、投掷物眩晕与持续；嫌犯反应精度回原版 | **启动崩溃** |
+| v4 | 20 | 回退全部推断项,只留现成 mod 验证过的改动：玩家 3000、陶瓷插板、三件护甲插槽、防毒面罩、闪光/毒气 40 米、嫌犯 99/50、SWAT 3000 | 待实测 |
 
-| 文件 | 改动 |
-| --- | --- |
-| `Config/AILevelData.ini`、`Config/Difficulties/*.ini` | 嫌犯 `MaxSuspects` 99、`MinSuspects` 50、分组 20/5；平民 25/15；陷阱 20/20；`SwatHealth` 3000 |
-| `Content/Blueprints/Characters/BasePlayer.uexp` | 玩家血量 float 160 → 3000(@3988/@3992) |
-| `ArmorRevised/Armor_Heavy_V2`、`Armor_Light_V2`、`Armor_NoArmor` | 插槽 11/13/9 → 100 |
-| `ArmorMaterials/AM_Ceramic` | 吸收 0.4→1.0、耐久 4.0→1e10、计数 6→10 |
-| `ArmorRevised/Facewear/BP_Facewear_Gasmask` | 耐久 1.0→1e10、受击系数 0.25→0 |
-| `WeaponsRevised/Grenade_Flashbang_V2` | 半径 1000→4000 |
-| `WeaponsRevised/Grenade_CSGas_V2` | 半径 700→4000 |
-
-## 重打
+## 重打任一版本
 
 ```
-tools\repak.exe pack mod\RoN_Custom out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
+tools\repak.exe pack mod\RoN_Custom\v4 out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
 ```
 
-打出来的包放 `ReadyOrNot\Content\` 根；`Content\Paks\mods\` 里若有同名旧包必须先挪走,否则游戏加载旧包
+把 `v4` 换成 `v1`/`v2`/`v3` 即得对应版本
+
+## 安装
+
+- 包放 `ReadyOrNot\Content\Paks\mods\`
+- 同目录不要留同名旧包,否则加载的是旧包(2026-12-12 踩过)
 
 ## 备注
 
-- 所有改动都是在官方 2026-12-04 新版基线上做的
-- 头盔只动了防毒面罩；凯夫拉/钢板、其余头盔、烟雾/破片、投掷物持续与眩晕字段都因未验证已回退
-- 运行时回血/移速脚本在 `mod\RoNCombatTweaks\main.lua`,当前禁用且未验
+- 全部改动基于官方 2026-12-04 新版基线
+- v3 崩溃原因未定位到具体文件,已整版回退;v4 只保留有现成 mod 背书的字节改动
+- 运行时脚本源码在 `mod\RoNCombatTweaks\main.lua`,当前禁用且未验
