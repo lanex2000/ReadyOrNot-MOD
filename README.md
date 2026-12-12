@@ -51,7 +51,7 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 
 - out\pakchunk1500-RoN_HP400_P.pak：按 2026-11-24 旧版基线(uexp 25610)构建，BasePlayer 血量 160 → 400（改 .uexp 两个 float，2 字节）。2026-12-04 游戏更新后新版 uexp 为 25624、血量偏移移到 @3988/@3992，此包已过期，进游戏会把新版对同一资产的其它改动一并回退，勿直接使用
 - 新版官方原版件在 work\upd-baseplayer\(bp_new.uexp 25624，sha256 1dc02143…)，尚未按新偏移重打；构建源 build\hp400\ 仍是旧基线
-- out\pakchunk1600-RoN_Custom_P.pak：2026-12-12 整合包 v4(安全版)，源在 mods\v4；chunk 1600 高于现有改同一资产的包，已装进游戏 Content\Paks\mods\；v1–v3 历史与差异见 mods\README.md
+- out\pakchunk1600-RoN_Custom_P.pak：2026-12-12 整合包 v5(安全版 + SWAT 数值)，源在 mods\v5；chunk 1600 高于现有改同一资产的包，已装进游戏 Content\Paks\mods\；v1–v4 历史与差异见 mods\README.md
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
 ## 安装与卸载
