@@ -53,6 +53,12 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 - out\pakchunk1600-RoN_Custom_P.pak：2026-12-12 整合包(人数/血量/护甲/插槽/投掷物)，chunk 1600 高于现有全部改同一资产的包，已装进游戏 Content 根；数值与未覆盖项见 docs\工作记录.md 第十节
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
+## 安装与卸载
+
+- 装：把 `out\pakchunk1600-RoN_Custom_P.pak` 复制到 `ReadyOrNot\Content\` 根(与其它 mod 同位置)
+- 先清 `Content\Paks\mods\` 里的同名旧包，否则游戏会加载旧包(2026-12-12 实测踩过)
+- 卸：删除该 pak 即可；Lua 部分源码在 `mod\RoNCombatTweaks\main.lua`，当前禁用(`mods.txt` 里 `RoNCombatTweaks : 0`)
+
 ## UE4SS 探测结论
 
 - 角色类链：BasePlayer_C → ReadyOrNot.PlayerCharacter → ReadyOrNot.ReadyOrNotCharacter → Engine.Character → Engine.Pawn → Engine.Actor

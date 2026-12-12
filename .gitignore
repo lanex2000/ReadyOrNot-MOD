@@ -15,3 +15,6 @@ work/test-paks/
 out/*.pak
 build/**/*.uasset
 build/**/*.uexp
+
+# 成品 mod 包入库(方便直接取用)
+!out/pakchunk1600-RoN_Custom_P.pak
