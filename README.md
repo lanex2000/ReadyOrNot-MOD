@@ -4,8 +4,9 @@
 
 ## 结构
 
-- tools\  repak.exe(读写 pak v11)、UAssetGUI.exe(资产转 JSON，本机启动异常待换)、repak.zip、oo2core_9_win64.dll(Oodle 解压，repak 需要)
-- work\   解包素材。vanilla2\ = 官方 BasePlayer 原始件，mod300hp\ = 300HP mod 解出的件，lists\ = pakchunk0/99 全路径清单(各 39 万行/1 万余行)
+- tools\  repak.exe(读写 pak v11)、repak.zip、oo2core_9_win64.dll(Oodle 解压，repak 需要)；uassetapi\cli\ = 自建 UAssetAPI 命令行(资产转 JSON 与回写，已验往返一致)；UAssetGUI.exe 弃用(本机启动即崩)；fmodel\、hexeditor\、sysinternals\、ue4ss\ 逐件约定见 tools\README.md
+- work\   解包素材。vanilla2\ = 旧版官方 BasePlayer 原始件，mod300hp\ = 300HP mod 解出的件，upd-baseplayer\ = 2026-12-04 更新后的新版官方件，lists\ = pakchunk0/99 全路径清单(各 39 万行/1 万余行)
+- build\  构建源目录(build\hp400\ 等)，按游戏内原路径摆放，供 repak pack
 - out\    产出的 mod 包，命名 pakchunkNN-名称_P.pak
 
 ## 已核实的环境事实
@@ -17,7 +18,7 @@
 - 游戏加载 mod 的两个位置：官方 mod 目录 Content\Paks\mods\（大人指定），以及 Content\ 根目录（现装的那批老 mod 都在这里）
 - 包命名 pakchunkNN-名称_P.pak，无 .sig 也能加载
 - 装目录内未见 EasyAntiCheat；单机侧无拦截
-- 官方 300HP mod = BasePlayer.uasset 完全一致 + BasePlayer.uexp 仅 3 字节差异：两处 float 160.0→300.0，一处 int 20→19
+- 官方 300HP mod = BasePlayer.uasset 完全一致 + BasePlayer.uexp 仅 3 字节差异：两处 float 160.0→300.0，一处 uint16 276→275
 
 ## 关键路径
 
@@ -45,8 +46,8 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 
 ## 已产出的包
 
-- out\pakchunk1500-RoN_HP400_P.pak：BasePlayer 血量 160 → 400（改 .uexp 两个 float，2 字节）。测试产物，已从游戏目录撤下，未留在游戏里
-- 构建源目录 build\hp400\，与原版差异仅 2 字节
+- out\pakchunk1500-RoN_HP400_P.pak：按 2026-11-24 旧版基线(uexp 25610)构建，BasePlayer 血量 160 → 400（改 .uexp 两个 float，2 字节）。2026-12-04 游戏更新后新版 uexp 为 25624、血量偏移移到 @3988/@3992，此包已过期，进游戏会把新版对同一资产的其它改动一并回退，勿直接使用
+- 新版官方原版件在 work\upd-baseplayer\(bp_new.uexp 25624，sha256 1dc02143…)，尚未按新偏移重打；构建源 build\hp400\ 仍是旧基线
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 也改同一资产，两个同时存在时只有一个生效，测前建议挪走一个
 
 ## UE4SS 探测结论
@@ -56,7 +57,8 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 - PlayerCharacter 上的数值项：RunSpeed、WalkSpeedMultiplier、SpeedModifier_Aim/Crouch/Sprint/SprintMax/SprintTime、ForwardStrafeSpeedMultiplier、MaxRunSpeedPercent、RecoilSpeed、MeleeDamage、GasDamageDecay 等
 - 探测脚本已从游戏目录删除；脚本内容见本目录 work\dumps\（未落盘则抄 UE4SS.log）
 
-## 未完成
+## 待办(2026-12-12 复核)
 
-- UAssetGUI 在本机启动即崩(异常处理里写剪贴板，后台会话拿不到剪贴板)；需换 UAssetAPI 自建 CLI 或其他工具，才能做需要改名/改结构的编辑
-- 待定：目标数值(血量/护甲/伤害倍率/弹药)与是否安装 UE4SS
+- HP400 按新版偏移(@3988/@3992)重打：构建源换成 work\upd-baseplayer\，打完进游戏验读数(读数核对项见 docs\工作记录.md)
+- 待定：目标数值(血量/护甲/伤害倍率/弹药)
+- 未验项 6 条仍原样挂着，清单在 docs\工作记录.md 第五节
