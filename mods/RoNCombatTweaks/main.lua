@@ -204,5 +204,6 @@ local function tick()
     end)
 end
 
-log("脚本已加载 v7 仅核心")
+pcall(function() DumpUSMAP() end)
+log("脚本已加载 v7 仅核心(已触发 DumpUSMAP)")
 tick()

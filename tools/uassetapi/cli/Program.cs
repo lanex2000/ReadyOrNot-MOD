@@ -1,6 +1,20 @@
 using Newtonsoft.Json;
 using UAssetAPI;
 using UAssetAPI.UnrealTypes;
+using UAssetAPI.Unversioned;
+
+
+if (args.Length > 0 && args[0] == "probe") {
+    var asm = typeof(UAsset).Assembly;
+    foreach (var name in new[] { "UAssetAPI.Unversioned.Usmap", "UAssetAPI.UAsset" }) {
+        var ty = asm.GetType(name);
+        Console.WriteLine("== " + name + " ==");
+        if (ty == null) { Console.WriteLine("not found"); continue; }
+        foreach (var c in ty.GetConstructors()) Console.WriteLine("ctor: " + c);
+        foreach (var m in ty.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)) Console.WriteLine("static: " + m);
+    }
+    return 0;
+}
 
 if (args.Length < 2) {
     Console.Error.WriteLine("usage: uacli tojson <a.uasset> [out.json] | fromjson <a.json> <out.uasset>");
@@ -11,7 +25,11 @@ try {
         case "tojson": {
             var src = args[1];
             var outPath = args.Length > 2 ? args[2] : Path.ChangeExtension(src, ".json");
-            var asset = new UAsset(src, EngineVersion.VER_UE5_3);
+            UAsset asset;
+            if (args.Length > 3 && !string.IsNullOrWhiteSpace(args[3]))
+                asset = new UAsset(src, EngineVersion.VER_UE5_3, new Usmap(args[3]), 0);
+            else
+                asset = new UAsset(src, EngineVersion.VER_UE5_3);
             File.WriteAllText(outPath, asset.SerializeJson(Formatting.Indented));
             Console.WriteLine(outPath);
             return 0;
