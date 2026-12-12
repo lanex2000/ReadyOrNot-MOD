@@ -61,6 +61,6 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 
 ## 待办(2026-12-12 复核)
 
-- HP400 按新版偏移(@3988/@3992)重打：构建源换成 work\upd-baseplayer\，打完进游戏验读数(读数核对项见 docs\工作记录.md)
+- HP400 按新版偏移(@3988/@3992，改动字节 @3990/@3994)重打：构建源换成 work\upd-baseplayer\，先把 `bpu_new.uasset`/`bp_new.uexp` 改名为 `BasePlayer.uasset`/`BasePlayer.uexp` 再用，打完进游戏验读数(读数核对项见 docs\工作记录.md 第七、八节)
 - 待定：目标数值(血量/护甲/伤害倍率/弹药)
 - 未验项 6 条仍原样挂着，清单在 docs\工作记录.md 第五节
