@@ -1,6 +1,4 @@
--- RoNCombatTweaks v7 稳定版 2026-12-13
--- 只保留已验证核心: 血量3000+回血 / MaxWalkSpeed 450 / 后坐力削减 / SWAT 同步 / F8 全量探针
-
+-- RoNCombatTweaks v7 仅核心(无UI) 2026-12-13
 local TAG = "[RoNTweak]"
 local function log(fmt, ...) print(TAG .. " " .. string.format(fmt, ...) .. "\n") end
 local function valid(o) return o ~= nil and o:IsValid() end
@@ -11,19 +9,6 @@ local function eachProperty(obj, fn)
         cls:ForEachProperty(fn)
         cls = cls:GetSuperStruct()
     end
-end
-
-local function dumpAll(obj, label)
-    if not valid(obj) then log("DUMP %s: 无效", label); return end
-    log("DUMP %s = %s", label, obj:GetClass():GetFullName())
-    eachProperty(obj, function(prop)
-        local n = prop:GetFName():ToString()
-        local v
-        pcall(function() v = obj[n] end)
-        local s = tostring(v)
-        if #s > 100 then s = s:sub(1, 100) .. "..." end
-        log("  %s <%s> = %s", n, prop:GetClass():GetFName():ToString(), s)
-    end)
 end
 
 local function getPC()
@@ -88,14 +73,13 @@ local function applyMove(pawn, label)
     log("%s MaxWalkSpeed: %s -> %s (ok=%s)", label, tostring(before), tostring(TARGET_WALK), tostring(ok))
 end
 
-local recoilDone = {}
+local recoilDone = _G.__ronRecoilApplied
+if not recoilDone then recoilDone = {}; _G.__ronRecoilApplied = recoilDone end
 local RECOIL_FACTORS = {
     RecoilFireStrength = 0.4, RecoilFireStrengthFirst = 0.4, RecoilAngleStrength = 0.4,
     RecoilRandomness = 0.5, FirstShotRecoil = 0.5, ADSRecoilMultiplier = 0.6,
     RecoilFireADSModifier = 0.5, RecoilMultiplierPitch = 0.5, RecoilMultiplierYaw = 0.5,
     FirstShotSpread = 0.5, ADSSpreadMultiplier = 0.5, VelocitySpreadMultiplier = 0.5,
-    RecoilBuildupDampStrength = 1.5, RecoilDampStrength = 1.5,
-    RecoilReturnRate = 1.5, RecoilReturnPercentage = 1.2,
 }
 
 local function applyWeapons(inv)
@@ -163,37 +147,38 @@ local function trackSwat()
     end
 end
 
-local dumped = false
-local function fullDump()
-    local pc = getPC()
-    if not valid(pc) then log("dump: 无控制器"); return end
-    dumpAll(pc, "PlayerController")
-    local pawn
-    pcall(function() pawn = pc.Pawn end)
-    if valid(pawn) then
-        dumpAll(pawn, "pawn")
-        local inv = findObjProp(pawn, "inventory")
-        if inv then dumpAll(inv.value, "inventory") end
-        local hud = FindFirstOf("HUD")
-        if valid(hud) then dumpAll(hud, "HUD") end
-    end
-end
-
-RegisterKeyBind(Key.F8, {}, function() fullDump() end)
-
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, NewPawn)
     local pc = self:get()
     ExecuteWithDelay(2000, function()
         if not valid(pc) then return end
         local pawn
         pcall(function() pawn = pc.Pawn end)
-        if valid(pawn) then
-            applyHealth(pawn, "玩家")
-            applyMove(pawn, "玩家")
-            if not dumped then dumped = true; ExecuteWithDelay(3000, function() fullDump() end) end
-        end
+        if valid(pawn) then applyHealth(pawn, "玩家"); applyMove(pawn, "玩家") end
     end)
 end)
+
+
+local shieldDone = false
+local function tuneShield()
+    if shieldDone then return end
+    local cls
+    pcall(function() cls = StaticFindObject("/Game/Blueprints/Items/WeaponsRevised/MW_Shield/BP_BallisticShield_MW3.BP_BallisticShield_MW3_C") end)
+    if not valid(cls) then return end
+    shieldDone = true
+    local cdo
+    pcall(function() cdo = cls:GetDefaultObject() end)
+    if not valid(cdo) then log("盾牌: CDO 无效"); return end
+    for _, n in ipairs({ "FlashCount", "FlashCD", "FlashAgainCD" }) do
+        local v
+        pcall(function() v = cdo[n] end)
+        log("盾牌字段 %s = %s", n, tostring(v))
+    end
+    pcall(function() cdo.FlashCount = 6 end)
+    pcall(function() cdo.FlashCD = 15.0 end)
+    local v1, v2
+    pcall(function() v1 = cdo.FlashCount; v2 = cdo.FlashCD end)
+    log("盾牌改后 FlashCount=%s FlashCD=%s", tostring(v1), tostring(v2))
+end
 
 local function tick()
     ExecuteWithDelay(1000, function()
@@ -212,11 +197,12 @@ local function tick()
             end
             heal()
             trackSwat()
+            tuneShield()
         end)
         if not ok then log("循环异常: %s", tostring(err)) end
         tick()
     end)
 end
 
-log("脚本已加载 v7 稳定版")
+log("脚本已加载 v7 仅核心")
 tick()
