@@ -15,11 +15,15 @@
 
 ## 重打
 
-```
-tools\repak.exe pack mods\v4 out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
-```
+各版本已平铺为 `mods/vN/Config` 与 `mods/vN/Content`(没有 ReadyOrNot 层)
 
-把 `v4` 换成 `v1`/`v2`/`v3` 即得对应版本
+pak 内部路径必须带 `ReadyOrNot/`,所以打包前在临时目录套一层:
+
+```
+mkdir stage\ReadyOrNot
+xcopy mods\v9\* stage\ReadyOrNot\ /E /I
+tools\repak.exe pack stage out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
+```
 
 ## 安装
 
