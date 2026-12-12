@@ -2,7 +2,7 @@
 
 自用工作目录。工具、解包素材、产出包都收在这里，不再散落到 Tools 与 Cache。
 
-远端(私有)：https://github.com/lanex2000/ReadyOrNot-MOD
+远端(公开)：https://github.com/lanex2000/ReadyOrNot-MOD
 
 ## 结构
 
