@@ -1,15 +1,15 @@
-# 弹药扩展(17 种特供弹)
+# 弹药扩展(32 种特供弹,一期 17 + 二期 15)
 
-整表覆盖 `Content/Blueprints/DataTables/AmmoDataTable`:原版 41 行原样保留,末尾追加 17 行特供弹
+整表覆盖 `Content/Blueprints/DataTables/AmmoDataTable`:原版 41 行原样保留,末尾追加 32 行特供弹(全表 73 行)
 不动原有行,因此对任何引用原版行的枪都是零回归
 
 ## 产物
 
-- `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(58 行)
+- `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(73 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
 - `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
 - `Content/`、`Plugins/`:75 把被改武器的成品资产(66 把主包,含 `MK18_Blue` + 9 把 DLC),直接当打包源
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(152 项,约 549KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(152 项,约 551KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -106,6 +106,32 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 - 新增行同时给独立 `AmmoVariety` GUID(`5A1000NN…`):沿用基准行 GUID 会被界面并到基准弹那一条上
 - 上述全部写在 `row-fields.json` 一份规格里,一次 `setrowfields` 应用;含穿甲型 14 行的 `ArmouredHitsChance = 1.0`
 - `setrowfields` 只在规格显式给出 `value` 时才覆写文本 Key,只给 `civ` 不会清空 GUID(旧版本会清空,已修)
+
+## 二期新增(2026-12-14,15 种)
+
+在一期 17 行基础上按口径补 15 行,全表 **73 行**(原版 41 + 新增 32),新行 GUID 顺延 `5A100011`–`5A10001F`:
+
+| 行名 | 基准行 | 标签 | 要点 |
+| --- | --- | --- | --- |
+| 300AAC_VMAX | 300AACJHP | VMAX | 穿透 200,臂腿 1.4,致伤 90 |
+| 300AAC_Sub | 300AACFMJ | SUB | 伤害 42,穿透 450,耐久 5.0 |
+| 6.5x48_ELD | 6.5x48JHP | ELD | 伤害 40,穿透 600,致伤 85 |
+| 762x39_8M3 | 762x39JHP | 8M3 | 伤害 38,穿透 400,致伤 90 |
+| 762x51_ELD | 762x51JHP | ELD | 伤害 45,穿透 700,致伤 95 |
+| 762x51_M198 | 762x51FMJ | DUP | 双弹丸 + 球扫,穿透 900 |
+| 4.6x30_Action | 4.6x30JHP | ACT | 穿透 250,臂腿 1.3 |
+| 57x28_SS198 | 57x28JHP | SS198 | 伤害 36,穿透 280 |
+| 9x19_HST | 9x19JHP | HST | 伤害 38,穿透 350 |
+| 9x19_RIP | 9x19JHP | RIP | 穿透 200,臂腿 1.45,致伤 80 |
+| 10x25_XTP | 10x25JHP | XTP | 伤害 42,穿透 300,臂腿 1.5 |
+| 45ACP_THV | 45FMJ | THV | 无视护甲,穿透 700 |
+| 45ACP_Super | 45FMJ | SUP | 伤害 58,耐久 8.0 |
+| 357_XTP | 357JHP | XTP | 伤害 48,头 7.0,致伤 90 |
+| 50AE_Spall | 50AEJHP | SPALL | 伤害 70,溅射 35/180 |
+
+- 挂载按口径追加到对应武器(`addname` 只追加、不重跑 `mulprops`,避免后坐力二次相乘):.300→2 行、6.5x48→1、7.62x39→1、7.62x51→2、4.6→1、5.7→1、9x19→2、10mm→1、.45→2、.357→1、.50 AE→1
+- 5.56 与 12ga 这期没有新行,对应武器不追加
+- `762x51_M198` 与 `50AE_Spall` 已抽查:`ProjectileCount=2`、`bUseSphereTrace=true`、`SpallingDamage/Radius` 均成功序列化
 
 ## 已知与未验
 

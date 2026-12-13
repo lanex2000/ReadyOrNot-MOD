@@ -405,5 +405,152 @@
   "ArmouredHitsChance": {
    "value": "1.0"
   }
+ },
+ "300AAC_VMAX": {
+  "AmmoVariety": {
+   "value": "5A100011000000000000000000000000",
+   "civ": "VMAX"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.JHP"
+  }
+ },
+ "300AAC_Sub": {
+  "AmmoVariety": {
+   "value": "5A100012000000000000000000000000",
+   "civ": "SUB"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "6.5x48_ELD": {
+  "AmmoVariety": {
+   "value": "5A100013000000000000000000000000",
+   "civ": "ELD"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.JHP"
+  }
+ },
+ "762x39_8M3": {
+  "AmmoVariety": {
+   "value": "5A100014000000000000000000000000",
+   "civ": "8M3"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.JHP"
+  }
+ },
+ "762x51_ELD": {
+  "AmmoVariety": {
+   "value": "5A100015000000000000000000000000",
+   "civ": "ELD"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.JHP"
+  }
+ },
+ "762x51_M198": {
+  "AmmoVariety": {
+   "value": "5A100016000000000000000000000000",
+   "civ": "DUP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.FMJ"
+  }
+ },
+ "4.6x30_Action": {
+  "AmmoVariety": {
+   "value": "5A100017000000000000000000000000",
+   "civ": "ACT"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  }
+ },
+ "57x28_SS198": {
+  "AmmoVariety": {
+   "value": "5A100018000000000000000000000000",
+   "civ": "SS198"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  }
+ },
+ "9x19_HST": {
+  "AmmoVariety": {
+   "value": "5A100019000000000000000000000000",
+   "civ": "HST"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  }
+ },
+ "9x19_RIP": {
+  "AmmoVariety": {
+   "value": "5A10001A000000000000000000000000",
+   "civ": "RIP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  }
+ },
+ "10x25_XTP": {
+  "AmmoVariety": {
+   "value": "5A10001B000000000000000000000000",
+   "civ": "XTP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  }
+ },
+ "45ACP_THV": {
+  "AmmoVariety": {
+   "value": "5A10001C000000000000000000000000",
+   "civ": "THV"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "45ACP_Super": {
+  "AmmoVariety": {
+   "value": "5A10001D000000000000000000000000",
+   "civ": "SUP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "357_XTP": {
+  "AmmoVariety": {
+   "value": "5A10001E000000000000000000000000",
+   "civ": "XTP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  }
+ },
+ "50AE_Spall": {
+  "AmmoVariety": {
+   "value": "5A10001F000000000000000000000000",
+   "civ": "SPALL"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.JHP"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
  }
 }
