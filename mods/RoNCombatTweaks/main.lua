@@ -92,6 +92,7 @@ local function stopBleed(pawn, label)
 end
 
 local injuryCount = {}
+local probed = {}
 local LIMBS = { "Head", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
 -- 生命组件:优先 pawn.CharacterHealth,取不到再按名字模糊找(历史上 findObjProp(pawn,"health") 能命中)
 local function getHealthComp(pawn, hcomp)
@@ -112,7 +113,8 @@ local function clearInjury(pawn, hcomp, label)
         if n0 == 1 or n0 % 120 == 0 then log("清伤 %s: 未找到生命组件(第%d次)", label, n0) end
         return
     end
-    local probe = (injuryCount[label] or 0) < 1
+    local probe = not probed[label]
+    if probe then probed[label] = true end
     local wounded, before = 0, {}
     for _, ln in ipairs(LIMBS) do
         pcall(function()
