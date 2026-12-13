@@ -170,6 +170,8 @@ local function clearInjury(pawn, hcomp, label)
     if valid(ch) then
         pcall(function() ch:ResetAllLimbHealth(); cleared[#cleared + 1] = "limbHealth" end)
         pcall(function() ch:ResetAllLimbTickets(); cleared[#cleared + 1] = "limbTickets" end)
+        pcall(function() ch:UpdatePreviousLimbHealth(); cleared[#cleared + 1] = "prevLimb" end)
+        pcall(function() ch:UpdateHealthBP(); cleared[#cleared + 1] = "uiRefresh" end)
     end
     local after = {}
     if valid(ch) then
