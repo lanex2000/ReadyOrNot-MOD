@@ -173,6 +173,15 @@ local function clearInjury(pawn, hcomp, label)
         pcall(function() ch:UpdatePreviousLimbHealth(); cleared[#cleared + 1] = "prevLimb" end)
         pcall(function() ch:UpdateHealthBP(); cleared[#cleared + 1] = "uiRefresh" end)
     end
+    -- HealthStatus 枚举(纸娃娃颜色很可能读它):非 0 就复位成 0
+    if valid(ch) then
+        local st = nil
+        pcall(function() st = ch.HealthStatus end)
+        if type(st) == "number" and st ~= 0 then
+            pcall(function() ch:SetHealthStatus(0); cleared[#cleared + 1] = "status0" end)
+        end
+        cleared[#cleared + 1] = "status=" .. tostring(st)
+    end
     local after = {}
     if valid(ch) then
         for _, ln in ipairs(LIMBS) do
@@ -285,5 +294,5 @@ local function tick()
 end
 
 -- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
-log("脚本已加载 v11 标记版")
+log("脚本已加载 v12 状态版")
 tick()
