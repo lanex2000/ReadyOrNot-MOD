@@ -39,10 +39,11 @@ tools\repak.exe get <pak> <内部路径> > 文件    # 二进制建议用 node/p
 tools\repak.exe pack <目录> out\<名>.pak --version V11
 ```
 
-## UE4SS（2026-11-24 实测可用）
+## UE4SS（2026-12-13 升级 RE-UE4SS v4.0.0）
 
-- 版本 v3.0.1（解包留档 tools\ue4ss\v3.0.1），装进 ReadyOrNot\Binaries\Win64
-- 装入的文件：dwmapi.dll、UE4SS.dll、UE4SS-settings.ini、README.md、Changelog.md、Mods\（含 mods.txt 与官方示例 mod）
+- 旧版 v3.0.1 解包留档在 `tools\ue4ss\v3.0.1`,当前装的是 RE-UE4SS v4.0.0
+- v4 布局:`dwmapi.dll` 在 `Binaries\Win64` 根,`UE4SS.dll`、`UE4SS-settings.ini`、`Mods\` 都在 `Binaries\Win64\ue4ss\` 下;脚本 mod 放 `ue4ss\Mods\<名字>`,启用写 `ue4ss\Mods\mods.txt`
+- 升级前旧文件备份在 `E:\Dev\Cache\dsh-scratch\20261213-ue4ss\backup301`(原 `dwmapi.dll` / `UE4SS.dll` 已改名 `.bak301` 留在 Win64 根部)
 - 日志：Win64\UE4SS.log；GUI 控制台默认隐藏（GuiConsoleEnabled=1, Visible=0）
 - 自建 Lua mod 放 Win64\Mods\<名字>\scripts\main.lua，配 enabled.txt，并在 mods.txt 加一行 <名字> : 1
 - 卸载：删 dwmapi.dll、UE4SS.dll、UE4SS-settings.ini、README.md、Changelog.md、Mods\ 即可

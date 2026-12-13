@@ -9,7 +9,7 @@
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
 - `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
 - `Content/`、`Plugins/`:74 把被改武器的成品资产(66 把主包,含 `MK18_Blue` + 8 把 DLC),直接当打包源
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(150 项,约 530KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(150 项,约 541KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -27,7 +27,10 @@ tools\repak.exe pack stage out\pakchunk1610-Mod_AmmoExpansion_P.pak --version V1
 ```
 tools\repak.exe unpack <pakchunk0> -o work\ammo -i ReadyOrNot/Content/Blueprints/DataTables/AmmoDataTable.uasset -i ReadyOrNot/Content/Blueprints/DataTables/AmmoDataTable.uexp
 dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\ReadyOrNot\Content\Blueprints\DataTables\AmmoDataTable.uasset mods\ammo-expansion\ammo-rows.json <out>.uasset <usmap>
+dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.uasset mods\ammo-expansion\row-fields.json <final>.uasset <usmap>
 ```
+
+第二步不能漏:只跑 `addrows` 会得到没有标签、没有独立 GUID、也没 `ArmouredHitsChance` 的半成品
 
 ## 新增行
 
@@ -63,13 +66,14 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 ## 文本校准(2026-12-13)
 
-按 72 把玩家武器逐把核对「弹药行 vs 枪口径」,又抓出 4 把枪的 `CurrentAmmoType.AmmoCaliber` 文本写错,已修:
+按 74 把玩家武器逐把核对「弹药行 vs 枪口径」,抓出 5 把枪的 `CurrentAmmoType.AmmoCaliber` 文本写错(4 把为原版,`Primary_MP7` 为 `4.6x30FMJ` 带弹种后缀),已修:
 
 | 枪 | 原文本 | 改为 |
 | --- | --- | --- |
 | BP_Primary_GA12_SBS | 5.56x45 | 12 Gauge |
 | BP_Primary_MK17 | 5.56x45 | 7.62x51mm |
 | Primary_MP17 | 4.6x30FMJ | 9x19mm |
+| Primary_MP7 | 4.6x30FMJ | 4.6x30mm |
 | Primary_RTWC | 5.56x45 | 6.5x48mm |
 
 - 表内 `6.5x48FMJ/JHP` 两行口径原文带弹种后缀,改为 `6.5x48mm`
