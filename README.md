@@ -52,7 +52,7 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 - 公共底子(v1.5 起)：安全版 + SWAT 数值 + 禁炸弹 + 投掷物/材质/头盔 + 移速与后坐力 + 三把霰弹枪弹匣 12 发 + 持刀嫌犯归零 + 嫌犯自杀关闭；嫌犯上限 99/下限 50；版本沿革见 mods\README.md
 - out\pakchunk1600-RoN_Custom_Clean_P.pak：v1.6-clean，平民与陷阱全 0(只打枪不救人)，源在 mods\v1.6-clean，已装进游戏 Content\Paks\mods\
 - out\pakchunk1600-RoN_Custom_Full_P.pak：v1.6-full，平民 25/15、陷阱 20/20(满档)，源在 mods\v1.6-full，放 out 备用
-- 两版都放 mods 目录也行：只有 `.pak` 后缀会被加载，另一份后缀改成 `.pak.off`；换版互改后缀即可，不用删文件(现役 Clean 为 `.pak`、Full 为 `.pak.off`)
+- 两版都放 mods 目录也行：只有 `.pak` 后缀会被加载，另一份后缀改成 `.offpak`(例 `pakchunk1600-RoN_Custom_Full_P.offpak`)；换版互改后缀即可，不用删文件(现役 Clean 为 `.pak`、Full 为 `.offpak`)
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
 ## 安装与卸载
