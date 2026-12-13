@@ -204,6 +204,6 @@ local function tick()
     end)
 end
 
-pcall(function() DumpUSMAP() end)
-log("脚本已加载 v7 仅核心(已触发 DumpUSMAP)")
+-- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
+log("脚本已加载 v7 仅核心")
 tick()
