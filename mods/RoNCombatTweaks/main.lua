@@ -113,11 +113,27 @@ local function applyWeapons(inv)
     end)
 end
 
+local bleedCount = {}
+-- 流血:PlayerCharacter.BleedComponent:IsBleeding()/StopBleeding()(StatusImmunity 同款口子)
+local function stopBleed(pawn, label)
+    local comp
+    local ok = pcall(function() comp = pawn.BleedComponent end)
+    if not ok or not comp or not valid(comp) then return end
+    local bleeding
+    local ok2 = pcall(function() bleeding = comp:IsBleeding() end)
+    if not ok2 or bleeding ~= true then return end
+    pcall(function() comp:StopBleeding() end)
+    bleedCount[label] = (bleedCount[label] or 0) + 1
+    local n = bleedCount[label]
+    if n <= 3 or n % 120 == 0 then log("止血 %s: 已停止流血(第%d次)", label, n) end
+end
+
 local function heal()
     for key, rec in pairs(tracked) do
         if not valid(rec.pawn) or not valid(rec.comp) then
             tracked[key] = nil
         else
+            stopBleed(rec.pawn, rec.label)
             local cur, mx
             local ok = pcall(function() cur = rec.comp.Resource; mx = rec.comp.MaxResource end)
             if ok and type(cur) == "number" and type(mx) == "number" and cur > 0 and cur < mx then
