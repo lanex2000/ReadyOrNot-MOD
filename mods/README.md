@@ -2,6 +2,8 @@
 
 每个版本是一棵完整 `ReadyOrNot/` 树,可直接改、可直接 repak pack
 
+> 2026-12-13 清理:v1、v2、v3、v4、v5、v6、v7、v8、v9、v1.0、v1.1、v1.2、v1.3、v1.4、v1.5 的目录已删(v1.6-full 与 v1.5 等价),下表保留作版本史;需要旧树时用 `git log --all -- <路径>` 找提交再 `git show <提交>:<路径>` 取回
+
 | 版本 | 文件数 | 内容 | 状态 |
 | --- | --- | --- | --- |
 | v1.3 | 50 | 现役整合包(原记 v13)：玩家/SWAT 血量 3000、嫌犯 99/平民 25、投掷物与护甲材质、头盔耐久、CS 毒气持续 25 秒 | 已装，仅启动、血量、移速验过 |
@@ -29,7 +31,7 @@ pak 内部路径必须带 `ReadyOrNot/`,所以打包前在临时目录套一层:
 
 ```
 mkdir stage\ReadyOrNot
-把 mods\v1.4\ 下所有内容拷进 stage\ReadyOrNot\
+把 mods\v1.6-clean\ 下所有内容拷进 stage\ReadyOrNot\
 tools\repak.exe pack stage out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
 ```
 
