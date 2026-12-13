@@ -60,7 +60,7 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 
 - 装：把 `out\pakchunk1600-RoN_Custom_Clean_P.pak`(或 `_Full_`)复制到 `ReadyOrNot\Content\Paks\mods\`
 - 先清 `Content\Paks\mods\` 里的同名旧包，否则游戏会加载旧包(2026-12-12 实测踩过)
-- 卸：删除该 pak 即可；Lua 源码在 `mods\RoNCombatTweaks\main.lua`，当前禁用(`mods.txt` 里 `RoNCombatTweaks : 0`)
+- 卸：删除该 pak 即可；Lua 源码在 `mods\RoNCombatTweaks\main.lua`，当前启用(`mods.txt` 里 `RoNCombatTweaks : 1`)，游戏内副本与仓库逐行一致
 
 ## UE4SS 探测结论
 
