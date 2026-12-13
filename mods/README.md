@@ -20,13 +20,13 @@
 
 ## 重打
 
-各版本已平铺为 `mods/vN/Config` 与 `mods/vN/Content`(没有 ReadyOrNot 层)
+各版本已平铺为 `mods/vN/Config`、`mods/vN/Content`(v1.4 起多一层 `mods/vN/Plugins`,用于覆盖 DLC 武器蓝图)
 
 pak 内部路径必须带 `ReadyOrNot/`,所以打包前在临时目录套一层:
 
 ```
 mkdir stage\ReadyOrNot
-xcopy mods\v9\* stage\ReadyOrNot\ /E /I
+把 mods\v1.4\ 下所有内容拷进 stage\ReadyOrNot\
 tools\repak.exe pack stage out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
 ```
 

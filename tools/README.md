@@ -5,7 +5,7 @@
 | 目录 | 内容 | 状态 |
 | --- | --- | --- |
 | repak\ | repak.exe 与 oo2core_9_win64.dll | 可用 |
-| uassetapi\cli\ | 自建 UAssetAPI 命令行（.NET 10） | 可用，已验往返一致 |
+| uassetapi\cli\ | 自建 UAssetAPI 命令行（.NET 10） | 可用：tojson 导出、setfloat 改值回写；fromjson 在 cooked 资产上崩，别用 |
 | sysinternals\ | strings.exe / strings64.exe | 可用，首次跑须带 -accepteula |
 | hexeditor\ | Frhed 十六进制编辑器 | 可用，GUI 未验 |
 | fmodel\ | FModel 4.4.4 单文件版 | 可用，已验能起来 |
@@ -18,12 +18,13 @@
     cd tools\uassetapi\cli
     dotnet build -c Release
 
-导出与回写（资产与同名 .uexp 要放一起）
+导出与改值（资产与同名 .uexp 要放一起）
 
-    dotnet bin\Release\net10.0\UAssetCli.dll tojson <a.uasset> [a.json]
-    dotnet bin\Release\net10.0\UAssetCli.dll fromjson <a.json> <out.uasset>
+    dotnet bin\Release\net10.0\UAssetCli.dll tojson <a.uasset> [a.json] [usmap]
+    dotnet bin\Release\net10.0\UAssetCli.dll setfloat <a.uasset> <属性名> <值> <out.uasset> [usmap]
 
-判据：BasePlayer 与 AmmoDataTable 往返后与原件逐字节一致（2026-12-02 实测）。
+判据：setfloat 回写后 .uasset 与原件逐字节一致、.uexp 只差改值那几个字节（2026-12-13 在三个霰弹枪蓝图上实测）
+fromjson 在 cooked 资产上会空引用崩，暂不可用
 
 ## strings
 
