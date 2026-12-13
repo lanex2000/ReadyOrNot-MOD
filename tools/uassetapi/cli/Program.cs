@@ -3,6 +3,7 @@ using System.Globalization;
 using UAssetAPI;
 using UAssetAPI.ExportTypes;
 using UAssetAPI.PropertyTypes.Objects;
+using UAssetAPI.PropertyTypes.Structs;
 using UAssetAPI.UnrealTypes;
 using UAssetAPI.Unversioned;
 
@@ -67,6 +68,41 @@ try {
             if (changed == 0) { Console.Error.WriteLine("prop not found: " + prop); return 1; }
             asset.Write(outPath);
             Console.WriteLine("changed " + changed + " -> " + outPath);
+            return 0;
+        }
+        case "settabledata": {
+            // settabledata <in.uasset> <field> <value> <out.uasset> [usmap]
+            if (args.Length < 5) { Console.Error.WriteLine("usage: settabledata <in.uasset> <field> <true|false|number> <out.uasset> [usmap]"); return 2; }
+            var src2 = args[1];
+            var field = args[2];
+            var raw = args[3];
+            var outPath2 = args[4];
+            bool isBool = raw == "true" || raw == "false";
+            bool bv = raw == "true";
+            float fv = 0f;
+            if (!isBool) fv = float.Parse(raw, CultureInfo.InvariantCulture);
+            UAsset asset2;
+            if (args.Length > 5 && !string.IsNullOrWhiteSpace(args[5]))
+                asset2 = new UAsset(src2, EngineVersion.VER_UE5_3, new Usmap(args[5]), 0);
+            else
+                asset2 = new UAsset(src2, EngineVersion.VER_UE5_3);
+            int rows = 0, changed2 = 0;
+            foreach (var ex in asset2.Exports) {
+                if (ex is not DataTableExport dte || dte.Table == null || dte.Table.Data == null) continue;
+                foreach (var row in dte.Table.Data) {
+                    rows++;
+                    if (row.Value == null) continue;
+                    foreach (var pd in row.Value) {
+                        if (pd.Name.ToString() != field) continue;
+                        if (isBool && pd is BoolPropertyData bp) { bp.Value = bv; changed2++; }
+                        else if (!isBool && pd is FloatPropertyData fp2) { fp2.Value = fv; changed2++; }
+                        else if (!isBool && pd is DoublePropertyData dp2) { dp2.Value = fv; changed2++; }
+                    }
+                }
+            }
+            if (changed2 == 0) { Console.Error.WriteLine("field not found in table: " + field); return 1; }
+            asset2.Write(outPath2);
+            Console.WriteLine("rows=" + rows + " changed=" + changed2 + " -> " + outPath2);
             return 0;
         }
         default:

@@ -8,8 +8,8 @@
 
 - tools\  repak.exe(读写 pak v11)、oo2core_9_win64.dll(Oodle 解压，repak 需要)；uassetapi\cli\ = 自建 UAssetAPI 命令行(tojson 导出、setfloat 按属性名改值回写)；fmodel\、hexeditor\、sysinternals\、ue4ss\ 逐件约定见 tools\README.md
 - work\   解包素材。vanilla2\ = 旧版官方 BasePlayer 原始件，mod300hp\ = 300HP mod 解出的件，upd-baseplayer\ = 2026-12-04 更新后的新版官方件
-- build\  旧构建源已清(hp400 过期删除)；现行解包源在 mods\v1–v9、v1.0–v1.4
-- mods\   分版本解包源(v1–v9、v1.0–v1.4，平铺 Config/Content；v1.4 起含 Plugins)与 Lua 源码；打包前在临时目录套 ReadyOrNot 层
+- build\  旧构建源已清(hp400 过期删除)；现行解包源在 mods\v1–v9、v1.0–v1.5
+- mods\   分版本解包源(v1–v9、v1.0–v1.5，平铺 Config/Content；v1.4 起含 Plugins)与 Lua 源码；打包前在临时目录套 ReadyOrNot 层
 - out\    产出的 mod 包，命名 pakchunkNN-名称_P.pak
 
 ## 已核实的环境事实
@@ -49,7 +49,7 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 
 ## 已产出的包
 
-- out\pakchunk1600-RoN_Custom_P.pak：整合包 v1.4(2026-12-13 起版本号按 1.x 记；安全版 + SWAT 数值 + 禁炸弹 + 投掷物/材质/头盔 + 移速与后坐力 + 590M/590M FDE/GEN-12 SBS 弹匣 12 发)，源在 mods\v1.4；chunk 1600 高于现有改同一资产的包，已装进游戏 Content\Paks\mods\；版本沿革见 mods\README.md
+- out\pakchunk1600-RoN_Custom_P.pak：整合包 v1.5(2026-12-13 起版本号按 1.x 记；安全版 + SWAT 数值 + 禁炸弹 + 投掷物/材质/头盔 + 移速与后坐力 + 590M/590M FDE/GEN-12 SBS 弹匣 12 发 + 持刀嫌犯归零 + 嫌犯自杀关闭)，源在 mods\v1.5；chunk 1600 高于现有改同一资产的包，已装进游戏 Content\Paks\mods\；版本沿革见 mods\README.md
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
 ## 安装与卸载
