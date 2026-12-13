@@ -182,6 +182,23 @@ local function clearInjury(pawn, hcomp, label)
         end
         cleared[#cleared + 1] = "status=" .. tostring(st)
     end
+    -- 控件侧刷新:纸娃娃是 W_DamagePaperdoll,颜色由 UpdateHealthBP/Apply Damage State 驱动
+    if valid(ch) then
+        local all = nil
+        pcall(function() all = FindAllOf("W_DamagePaperdoll_C") end)
+        local nW = all and #all or 0
+        cleared[#cleared + 1] = "widgets=" .. tostring(nW)
+        if nW > 0 then
+            for i = 1, nW do
+                local ok = false
+                pcall(function() all[i]:UpdateHealthBP(ch.Resource); ok = true end)
+                if ok then cleared[#cleared + 1] = "ui" .. i end
+            end
+        end
+        local okD = false
+        pcall(function() ch.OnLimbFullHealth:Broadcast(0); okD = true end)
+        cleared[#cleared + 1] = "delegate=" .. tostring(okD)
+    end
     local after = {}
     if valid(ch) then
         for _, ln in ipairs(LIMBS) do
@@ -294,5 +311,5 @@ local function tick()
 end
 
 -- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
-log("脚本已加载 v12 状态版")
+log("脚本已加载 v13 控件版")
 tick()
