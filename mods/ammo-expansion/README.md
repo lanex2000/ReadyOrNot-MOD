@@ -79,7 +79,9 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 标签统一成「口径 + 弹种」,原版 40 行也一并改(`row-labels-base.json`):
 
 - 原版:`5.56 FMJ/JHP`、`.300 FMJ/JHP`、`9mm FMJ/JHP`、`.45 FMJ/JHP`、`7.62x51 FMJ/JHP`、`12ga Buck/Slug`、`4.6 FMJ/JHP`、`5.7 FMJ/JHP`、`6.5 FMJ/JHP` 等
-- 新增:`5.56 AP`、`5.56 OTM`、`.300 AP`、`5.45 AP`、`6.5 AP`、`7.62 BP`、`7.62 AP`、`4.6 AP`、`5.7 AP`、`9mm AP`、`10mm HC`、`.45 RIP`、`12ga FLE/SABOT/MAG`、`.357 HC`、`.50 AP`(`row-fields.json`)
+- 新增:`5.56 AP`、`5.56 OTM`、`.300 AP`、`5.45 AP`、`6.5 AP`、`7.62 BP`、`7.62 AP`、`4.6 AP`、`5.7 AP`、`9mm AP`、`10mm HC`、`.45 RIP`、`12ga FLE/SABOT/MAG`、`.357 HC`、`.50 AP`
+- 新增行同时给独立 `AmmoVariety` GUID(`5A1000NN…`):沿用基准行 GUID 会被界面并到基准弹那一条上
+- 上述全部写在 `row-fields.json` 一份规格里,一次 `setrowfields` 应用
 
 ## 已知与未验
 
