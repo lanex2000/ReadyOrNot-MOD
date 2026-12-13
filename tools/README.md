@@ -22,6 +22,10 @@
 
     dotnet bin\Release\net10.0\UAssetCli.dll tojson <a.uasset> [a.json] [usmap]
     dotnet bin\Release\net10.0\UAssetCli.dll setfloat <a.uasset> <属性名> <值> <out.uasset> [usmap]
+    dotnet bin\Release\net10.0\UAssetCli.dll settabledata <表.uasset> <字段> <值> <out.uasset> [usmap]   # 整表同值
+    dotnet bin\Release\net10.0\UAssetCli.dll setcell <表.uasset> <行名> <字段> <值> <out.uasset> [usmap]
+    dotnet bin\Release\net10.0\UAssetCli.dll delrows <表.uasset> <行名前缀> <out.uasset> [usmap]
+    dotnet bin\Release\net10.0\UAssetCli.dll listrows <表.uasset> [usmap]   # 打印 行名 -> Archetype
 
 判据：setfloat 回写后 .uasset 与原件逐字节一致、.uexp 只差改值那几个字节（2026-12-13 在三个霰弹枪蓝图上实测）
 fromjson 在 cooked 资产上会空引用崩，暂不可用

@@ -155,6 +155,43 @@ try {
             }
             return 0;
         }
+        case "setcell": {
+            // setcell <in.uasset> <rowName> <field> <value> <out.uasset> [usmap]
+            if (args.Length < 6) { Console.Error.WriteLine("usage: setcell <in.uasset> <row> <field> <value> <out.uasset> [usmap]"); return 2; }
+            var srcC = args[1]; var rowName = args[2]; var fieldC = args[3]; var rawC = args[4]; var outC = args[5];
+            bool isBoolC = rawC == "true" || rawC == "false";
+            bool isIntC = !isBoolC && !rawC.Contains(".");
+            bool bvC = rawC == "true";
+            int ivC = 0; float fvC = 0f;
+            if (isIntC) ivC = int.Parse(rawC, CultureInfo.InvariantCulture);
+            else if (!isBoolC) fvC = float.Parse(rawC, CultureInfo.InvariantCulture);
+            UAsset assetC;
+            if (args.Length > 6 && !string.IsNullOrWhiteSpace(args[6]))
+                assetC = new UAsset(srcC, EngineVersion.VER_UE5_3, new Usmap(args[6]), 0);
+            else
+                assetC = new UAsset(srcC, EngineVersion.VER_UE5_3);
+            int changedC = 0; bool rowSeen = false;
+            foreach (var ex in assetC.Exports) {
+                if (ex is not DataTableExport dtc || dtc.Table == null || dtc.Table.Data == null) continue;
+                foreach (var row in dtc.Table.Data) {
+                    if (row.Name.ToString() != rowName || row.Value == null) continue;
+                    rowSeen = true;
+                    foreach (var pd in row.Value) {
+                        if (pd.Name.ToString() != fieldC) continue;
+                        if (isBoolC && pd is BoolPropertyData bpc) { bpc.Value = bvC; changedC++; }
+                        else if (isIntC && pd is IntPropertyData ipc) { ipc.Value = ivC; changedC++; }
+                        else if (isIntC && pd is Int64PropertyData i64c) { i64c.Value = ivC; changedC++; }
+                        else if (!isIntC && !isBoolC && pd is FloatPropertyData fpc) { fpc.Value = fvC; changedC++; }
+                        else if (!isIntC && !isBoolC && pd is DoublePropertyData dpc) { dpc.Value = fvC; changedC++; }
+                    }
+                }
+            }
+            if (!rowSeen) { Console.Error.WriteLine("row not found: " + rowName); return 1; }
+            if (changedC == 0) { Console.Error.WriteLine("field not found in row: " + fieldC); return 1; }
+            assetC.Write(outC);
+            Console.WriteLine("row=" + rowName + " field=" + fieldC + " changed=" + changedC + " -> " + outC);
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;

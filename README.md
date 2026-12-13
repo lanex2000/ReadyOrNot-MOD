@@ -11,6 +11,7 @@
 - build\  旧构建源已清(hp400 过期删除)；现行解包源在 mods\v1–v9、v1.0–v1.6
 - mods\   分版本解包源(v1–v9、v1.0–v1.6，平铺 Config/Content；v1.4 起含 Plugins)与 Lua 源码;`mods\cmb` = 官方自定义任务(Mission Builder)解包源,见其 README；打包前在临时目录套 ReadyOrNot 层
 - out\    产出的 mod 包，命名 pakchunkNN-名称_P.pak
+- docs\   工作记录(工作记录.md)与原版数据快照(弹药表.md：41行×11字段原值)
 
 ## 已核实的环境事实
 
