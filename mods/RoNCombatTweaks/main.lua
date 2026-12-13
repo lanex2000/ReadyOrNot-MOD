@@ -114,7 +114,13 @@ local function clearInjury(pawn, hcomp, label)
         return
     end
     local probe = not probed[label]
-    if probe then probed[label] = true end
+    if probe then
+        probed[label] = true
+        local ok1, ok2 = false, false
+        pcall(function() ch:ResetAllLimbHealth(); ok1 = true end)
+        pcall(function() ch:ResetAllLimbTickets(); ok2 = true end)
+        log("能力自测 %s: ResetAllLimbHealth=%s ResetAllLimbTickets=%s", label, tostring(ok1), tostring(ok2))
+    end
     local wounded, before = 0, {}
     for _, ln in ipairs(LIMBS) do
         pcall(function()
@@ -125,9 +131,12 @@ local function clearInjury(pawn, hcomp, label)
             if type(mx) ~= "number" or mx <= 0 then return end
             local cur = limb.Health
             if probe then log("探针 %s: %s Health=%s MaxHealth=%s Tickets=%s/%s", label, ln, tostring(cur), tostring(mx), tostring(limb.Tickets), tostring(limb.MaxTickets)) end
-            if type(cur) ~= "number" or cur < mx - 0.001 then
+            local tk, mtk = limb.Tickets, limb.MaxTickets
+            local lowHealth = type(cur) ~= "number" or cur < mx - 0.001
+            local lowTickets = type(tk) == "number" and type(mtk) == "number" and tk < mtk
+            if lowHealth or lowTickets then
                 wounded = wounded + 1
-                before[#before + 1] = string.format("%s %s/%.0f", ln, tostring(cur), mx)
+                before[#before + 1] = string.format("%s %s/%.0f T%s/%s", ln, tostring(cur), mx, tostring(tk), tostring(mtk))
             end
         end)
     end
@@ -249,5 +258,5 @@ local function tick()
 end
 
 -- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
-log("脚本已加载 v9 诊断版")
+log("脚本已加载 v10 自测版")
 tick()
