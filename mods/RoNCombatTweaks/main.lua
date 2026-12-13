@@ -92,34 +92,53 @@ local function stopBleed(pawn, label)
 end
 
 local injuryCount = {}
--- 肢体结构 LimbHealthData 的真实字段(Mappings.usmap 查出):Health/MaxHealth/OriginalMaxHealth/Tickets/MaxTickets
 local LIMBS = { "Head", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
-local function clearInjury(pawn, hcomp, label)
-    local hit = false
+-- 生命组件:优先 pawn.CharacterHealth,取不到再按名字模糊找(历史上 findObjProp(pawn,"health") 能命中)
+local function getHealthComp(pawn)
     local ch
     pcall(function() ch = pawn.CharacterHealth end)
-    if not valid(ch) then return end
+    if valid(ch) then return ch end
+    local found = findObjProp(pawn, "health")
+    if found then return found.value end
+    return nil
+end
+-- 肢体结构 LimbHealthData(Mappings.usmap):Health/MaxHealth/OriginalMaxHealth/Tickets/MaxTickets
+local function clearInjury(pawn, hcomp, label)
+    local ch = getHealthComp(pawn)
+    if not valid(ch) then
+        local n0 = (injuryCount[label] or 0) + 1
+        injuryCount[label] = n0
+        if n0 == 1 or n0 % 120 == 0 then log("清伤 %s: 未找到生命组件(第%d次)", label, n0) end
+        return
+    end
+    local wounded = 0
+    local before, after = {}, {}
     for _, ln in ipairs(LIMBS) do
         pcall(function()
             local limb = ch[ln]
             if limb == nil then return end
             local mx = limb.MaxHealth
             if type(mx) ~= "number" or mx <= 0 then mx = limb.OriginalMaxHealth end
-            if type(mx) == "number" and mx > 0 and (type(limb.Health) ~= "number" or limb.Health < mx) then
+            if type(mx) ~= "number" or mx <= 0 then return end
+            local cur = limb.Health
+            if type(cur) ~= "number" or cur < mx - 0.001 then
+                wounded = wounded + 1
+                before[#before + 1] = string.format("%s %s/%.0f", ln, tostring(cur), mx)
                 limb.Health = mx
-                hit = true
-            end
-            if type(limb.Tickets) == "number" and type(limb.MaxTickets) == "number" and limb.Tickets < limb.MaxTickets then
-                limb.Tickets = limb.MaxTickets
-                hit = true
+                if type(limb.Tickets) == "number" and type(limb.MaxTickets) == "number" and limb.Tickets < limb.MaxTickets then
+                    limb.Tickets = limb.MaxTickets
+                end
+                after[#after + 1] = string.format("%s=%s", ln, tostring(limb.Health))
             end
         end)
     end
-    if hit then
+    if wounded > 0 then
         pcall(function() if pawn.CharacterMovement ~= nil then pawn.CharacterMovement.MaxWalkSpeed = TARGET_WALK end end)
-        injuryCount[label] = (injuryCount[label] or 0) + 1
-        local n = injuryCount[label]
-        if n <= 3 or n % 120 == 0 then log("清伤 %s: 肢体血量已拉满(第%d次)", label, n) end
+        local n = (injuryCount[label] or 0) + 1
+        injuryCount[label] = n
+        if n <= 5 or n % 60 == 0 then
+            log("清伤 %s: %d 处(%s) 回写后 %s", label, wounded, table.concat(before, ","), table.concat(after, ","))
+        end
     end
 end
 
