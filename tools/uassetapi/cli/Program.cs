@@ -105,6 +105,31 @@ try {
             Console.WriteLine("rows=" + rows + " changed=" + changed2 + " -> " + outPath2);
             return 0;
         }
+        case "delrows": {
+            // delrows <in.uasset> <namePrefix> <out.uasset> [usmap]
+            if (args.Length < 4) { Console.Error.WriteLine("usage: delrows <in.uasset> <namePrefix> <out.uasset> [usmap]"); return 2; }
+            var srcD = args[1];
+            var prefix = args[2];
+            var outD = args[3];
+            UAsset assetD;
+            if (args.Length > 4 && !string.IsNullOrWhiteSpace(args[4]))
+                assetD = new UAsset(srcD, EngineVersion.VER_UE5_3, new Usmap(args[4]), 0);
+            else
+                assetD = new UAsset(srcD, EngineVersion.VER_UE5_3);
+            int removed = 0, kept = 0;
+            foreach (var ex in assetD.Exports) {
+                if (ex is not DataTableExport dte2 || dte2.Table == null || dte2.Table.Data == null) continue;
+                var rows2 = new List<StructPropertyData>();
+                foreach (var row2 in dte2.Table.Data) {
+                    if (row2.Name.ToString().StartsWith(prefix)) { removed++; continue; }
+                    rows2.Add(row2); kept++;
+                }
+                dte2.Table.Data = rows2;
+            }
+            assetD.Write(outD);
+            Console.WriteLine("kept=" + kept + " removed=" + removed + " -> " + outD);
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;

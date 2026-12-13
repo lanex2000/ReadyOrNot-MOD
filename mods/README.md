@@ -7,7 +7,7 @@
 | v1.3 | 50 | 现役整合包(原记 v13)：玩家/SWAT 血量 3000、嫌犯 99/平民 25、投掷物与护甲材质、头盔耐久、CS 毒气持续 25 秒 | 已装，仅启动、血量、移速验过 |
 | v1.4 | 56 | v1.3 + 590M/590M FDE/GEN-12 SBS 弹匣 12 发(`AmmoMax` 10/10/5→12，DLC3/DLC5 蓝图覆盖) | 已装，待进游戏验 |
 | v1.5 | 90 | v1.4 + 持刀嫌犯归零(`MaxMeleeSuspects` 全0) + 嫌犯自杀关闭(17张 `AIDataTable` 的 `bCanEverSuicide` 全false) | 已装，待进游戏验 |
-| v1.6-clean | 90 | v1.5 + 平民/陷阱全0(`MaxCivilians`/`MinCivilians`/`MaxRoamingCivilians`/`MaxTraps`/`MaxTrapsPrePlaced`/`MinTrapsPrePlaced` 共1424处归零) | 已装，待验 |
+| v1.6-clean | 90 | v1.5 + 16张关卡表删掉 `cv_*` 平民出生行(共78行) + 平民/陷阱全0(`MaxCivilians`/`MinCivilians`/`MaxRoamingCivilians`/`MaxTraps`/`MaxTrapsPrePlaced`/`MinTrapsPrePlaced` 共1424处归零) | 已装，待验 |
 | v1.6-full | 90 | 同 v1.5(平民 25/15、陷阱 20/20 满档)，与 clean 二选一 | 备用 |
 | v1.2 | 50 | v1.1 + 毒气与破片伤害归零 | 已装，未单独验 |
 | v1.1 | 50 | v1.0 + 投掷物眩晕/持续/伤害、凯夫拉与钢板吸收、全部头盔耐久；探针加 inventory 与 HUD | 已装，启动、回血与移速验过 |
@@ -40,6 +40,7 @@ tools\repak.exe pack stage out\pakchunk1600-RoN_Custom_P.pak --version V11 --com
 
 ## 备注
 
+- 平民数量上限只是「随机追加」；每关 `AIDataTable_<关卡>` 里还有写死的 `cv_*` 平民出生行(0–12个/关),把它们删掉才是真的无平民 —— `UAssetCli delrows <资产> cv_ <输出> [usmap]`
 - 人质数/陷阱数在自定义任务页对应的项只有 Count 上下限与 Roaming；实测另有 `MinTrapsPrePlaced`(每关最低预置陷阱)会绕过上限,已一并归零
 - Hostage Rescue 类关卡(Campus/Club/Gas/Hotel/Narcos/Penthouse)的人质由 `AIDataTable_*` 里的 `Civilian_Hostage` 原型按关卡布置,不吃数量上限,配置层清不掉
 - v1.6-clean 把平民归零：依赖「必须解救特定平民」的关卡可能刷不出目标而无法结算,碰到就把 `.offpak` 换回 Full 版
