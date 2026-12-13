@@ -18,6 +18,7 @@ if (args.Length > 0 && args[0] == "probe") {
         foreach (var c in ty.GetConstructors()) Console.WriteLine("ctor: " + c);
         foreach (var m in ty.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("method: " + m);
         foreach (var p in ty.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("prop: " + p.PropertyType.Name + " " + p.Name);
+        foreach (var f in ty.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("field: " + f.FieldType.Name + " " + f.Name);
     }
     return 0;
 }
@@ -231,6 +232,74 @@ try {
             if (added == 0) { Console.Error.WriteLine("no DataTableExport found"); return 1; }
             assetA.Write(outA);
             Console.WriteLine("added=" + added + " fieldWrites=" + fieldsSet + " -> " + outA);
+            return 0;
+        }
+        case "addname": {
+            // addname <in.uasset> <cdoExportName> <propName> <value1[,value2...]> <out.uasset> [usmap]
+            if (args.Length < 6) { Console.Error.WriteLine("usage: addname <in.uasset> <cdoExport> <prop> <v1[,v2..]> <out.uasset> [usmap]"); return 2; }
+            var srcN = args[1];
+            var expName = args[2];
+            var propN = args[3];
+            var values = args[4].Split(',');
+            var outN = args[5];
+            UAsset assetN;
+            if (args.Length > 6 && !string.IsNullOrWhiteSpace(args[6]))
+                assetN = new UAsset(srcN, EngineVersion.VER_UE5_3, new Usmap(args[6]), 0);
+            else
+                assetN = new UAsset(srcN, EngineVersion.VER_UE5_3);
+            NormalExport? target = null;
+            foreach (var ex in assetN.Exports) {
+                if (ex is NormalExport ne && ne.ObjectName.ToString().Contains(expName)) { target = ne; break; }
+            }
+            if (target == null) { Console.Error.WriteLine("export not found: " + expName); return 1; }
+            ArrayPropertyData? arr = null;
+            foreach (var pd in target.Data) { if (pd.Name.ToString() == propN && pd is ArrayPropertyData a) { arr = a; break; } }
+            if (arr == null) { Console.Error.WriteLine("array prop not found: " + propN); return 1; }
+            var current = new List<PropertyData>(arr.Value);
+            int addedN = 0;
+            foreach (var v in values) {
+                bool exists = false;
+                foreach (var e in current) { if (e is NamePropertyData nn && nn.Value.ToString() == v) { exists = true; break; } }
+                if (exists) continue;
+                var npd = new NamePropertyData(new FName(assetN, current.Count.ToString(CultureInfo.InvariantCulture), 0));
+                npd.Value = new FName(assetN, v, 0);
+                current.Add(npd);
+                addedN++;
+            }
+            if (addedN == 0) { Console.Error.WriteLine("nothing to add (all present)"); return 1; }
+            arr.Value = current.ToArray();
+            assetN.Write(outN);
+            Console.WriteLine("export=" + target.ObjectName + " prop=" + propN + " added=" + addedN + " total=" + current.Count + " -> " + outN);
+            return 0;
+        }
+        case "mulprops": {
+            // mulprops <in.uasset> <cdoExportName> <spec.json> <out.uasset> [usmap]
+            if (args.Length < 5) { Console.Error.WriteLine("usage: mulprops <in.uasset> <cdoExport> <spec.json> <out.uasset> [usmap]"); return 2; }
+            var srcM = args[1];
+            var expM = args[2];
+            var specM = args[3];
+            var outM = args[4];
+            var factors = JsonConvert.DeserializeObject<Dictionary<string, double>>(File.ReadAllText(specM));
+            if (factors == null) { Console.Error.WriteLine("bad spec"); return 1; }
+            UAsset assetM;
+            if (args.Length > 5 && !string.IsNullOrWhiteSpace(args[5]))
+                assetM = new UAsset(srcM, EngineVersion.VER_UE5_3, new Usmap(args[5]), 0);
+            else
+                assetM = new UAsset(srcM, EngineVersion.VER_UE5_3);
+            NormalExport? targetM = null;
+            foreach (var ex in assetM.Exports) { if (ex is NormalExport n && n.ObjectName.ToString() == expM) { targetM = n; break; } }
+            if (targetM == null) { Console.Error.WriteLine("export not found: " + expM); return 1; }
+            int changedM = 0;
+            foreach (var pd in targetM.Data) {
+                var nm = pd.Name.ToString();
+                if (!factors.ContainsKey(nm)) continue;
+                double f = factors[nm];
+                if (pd is FloatPropertyData fpM) { fpM.Value = (float)(fpM.Value * f); changedM++; }
+                else if (pd is DoublePropertyData dpM) { dpM.Value = dpM.Value * f; changedM++; }
+            }
+            if (changedM == 0) { Console.Error.WriteLine("no matching float props"); return 1; }
+            assetM.Write(outM);
+            Console.WriteLine("export=" + targetM.ObjectName + " changed=" + changedM + " -> " + outM);
             return 0;
         }
         default:

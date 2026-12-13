@@ -53,3 +53,18 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 - `AmmoVariety` / `AmmoCaliber` / `AmmoDescription` / `LoadoutIcon` 直接沿用基准行,没有生成新 GUID 与本地化键;配装界面如果读这几项,新弹会显示成基准弹的名字与图标
 - 新行能否被原版武器选到未验:取决于武器蓝图是否按口径枚举弹药行;若配装台看不到新行,就只能改成「改现有行数值」这条保底路
 - 已装进游戏 `Paks\mods\`,块号 1610 高于现役 1600,两者资产不重叠
+
+## 武器侧(2026-12-13 补)
+
+- 可选弹种写在武器蓝图 CDO 的 `AmmunitionTypes` 数组里,新行必须挂进该数组才会出现在配装台
+- 工具:`addname <武器.uasset> <CDO导出名> AmmunitionTypes <新行名> <out> [usmap]`
+- 已处理 65 把玩家武器(全部 `Primary_*`/`Secondary_*`),按各枪现有行名映射同口径新弹种
+- 跳过 8 把:`MK18_Blue`、`G19_Blue`(单弹种变体)、`P250`(9x17 不在扩展范围)、`VKS`、`VKS_V2`、`TCR`、`Pepperball_MLO`(辣椒球)、`W870LL`(训练豆袋)
+- 只动玩家武器,嫌犯武器不在本包
+
+## 后坐力(同一包)
+
+- 旧做法是 Lua 运行时按字段名乘系数,部分字段名在武器类上不存在(如 `RecoilMultiplierYaw`),属于空打
+- 改成 201 的做法:用 `mulprops` 把同一条系数表静态烤进这 65 把武器的 CDO,数值表不变
+- 命中字段:`RecoilFireStrength`、`RecoilFireStrengthFirst`、`RecoilAngleStrength`、`RecoilRandomness`、`FirstShotRecoil`、`ADSRecoilMultiplier`、`RecoilFireADSModifier`、`RecoilMultiplierPitch`、`FirstShotSpread`、`ADSSpreadMultiplier`、`VelocitySpreadMultiplier`
+- Lua 里的运行时乘法已删,避免二次相乘

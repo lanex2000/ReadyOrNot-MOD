@@ -73,45 +73,8 @@ local function applyMove(pawn, label)
     log("%s MaxWalkSpeed: %s -> %s (ok=%s)", label, tostring(before), tostring(TARGET_WALK), tostring(ok))
 end
 
-local recoilDone = _G.__ronRecoilApplied
-if not recoilDone then recoilDone = {}; _G.__ronRecoilApplied = recoilDone end
-local RECOIL_FACTORS = {
-    RecoilFireStrength = 0.4, RecoilFireStrengthFirst = 0.4, RecoilAngleStrength = 0.4,
-    RecoilRandomness = 0.5, FirstShotRecoil = 0.5, ADSRecoilMultiplier = 0.6,
-    RecoilFireADSModifier = 0.5, RecoilMultiplierPitch = 0.5, RecoilMultiplierYaw = 0.5,
-    FirstShotSpread = 0.5, ADSSpreadMultiplier = 0.5, VelocitySpreadMultiplier = 0.5,
-}
-
-local function applyWeapons(inv)
-    if not valid(inv) then return end
-    local arr
-    if not pcall(function() arr = inv.InventoryItems end) or not arr then return end
-    pcall(function()
-        arr:ForEach(function(i, elem)
-            local w = elem:get()
-            if not valid(w) then return end
-            local key
-            pcall(function() key = w:GetFullName() end)
-            if not key or recoilDone[key] then return end
-            recoilDone[key] = true
-            eachProperty(w, function(prop)
-                if prop:IsA(PropertyTypes.FloatProperty) then
-                    local n = prop:GetFName():ToString()
-                    local f = RECOIL_FACTORS[n]
-                    if f then
-                        local v
-                        local ok = pcall(function() v = w[n] end)
-                        if ok and type(v) == "number" then
-                            local nv = v * f
-                            pcall(function() w[n] = nv end)
-                            log("后坐力 %s: %s -> %s", n, tostring(v), tostring(nv))
-                        end
-                    end
-                end
-            end)
-        end)
-    end)
-end
+-- 后坐力不再运行时乘系数:同一条 RECOIL_FACTORS 已静态烤进玩家武器 CDO
+-- (pakchunk1610,字段名取自武器蓝图 CDO,无效名 RecoilMultiplierYaw 已弃用)
 
 local bleedCount = {}
 -- 流血:PlayerCharacter.BleedComponent:IsBleeding()/StopBleeding()(StatusImmunity 同款口子)
@@ -230,8 +193,6 @@ local function tick()
                     local key = ""
                     pcall(function() key = pawn:GetFullName() end)
                     if key ~= "" and not tracked[key] then applyHealth(pawn, "玩家"); applyMove(pawn, "玩家") end
-                    local inv = findObjProp(pawn, "inventory")
-                    if inv then applyWeapons(inv.value) end
                 end
             end
             heal()

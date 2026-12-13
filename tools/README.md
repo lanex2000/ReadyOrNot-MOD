@@ -27,6 +27,8 @@
     dotnet bin\Release\net10.0\UAssetCli.dll delrows <表.uasset> <行名前缀> <out.uasset> [usmap]
     dotnet bin\Release\net10.0\UAssetCli.dll listrows <表.uasset> [usmap]   # 打印 行名 -> Archetype
     dotnet bin\Release\net10.0\UAssetCli.dll addrows <表.uasset> <规格.json> <out.uasset> [usmap]   # 按规格克隆行并改值
+    dotnet bin\Release\net10.0\UAssetCli.dll addname <资产.uasset> <CDO导出名> <数组属性> <值1[,值2]> <out.uasset> [usmap]   # 向数组属性追加名字
+    dotnet bin\Release\net10.0\UAssetCli.dll mulprops <资产.uasset> <CDO导出名> <系数.json> <out.uasset> [usmap]   # 按字段名乘系数
 
 判据：setfloat 回写后 .uasset 与原件逐字节一致、.uexp 只差改值那几个字节（2026-12-13 在三个霰弹枪蓝图上实测）
 fromjson 在 cooked 资产上会空引用崩，暂不可用
