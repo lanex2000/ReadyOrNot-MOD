@@ -382,6 +382,7 @@ try {
                         tp.Value = new FString(kv.Value.Value ?? "", Encoding.UTF8);
                         if (kv.Value.Civ != null) tp.CultureInvariantString = new FString(kv.Value.Civ, Encoding.UTF8);
                         if (kv.Value.Literal) tp.HistoryType = TextHistoryType.Base;
+                        if (kv.Value.History == "None") { tp.HistoryType = TextHistoryType.None; tp.Value = new FString("", Encoding.UTF8); tp.Namespace = new FString("", Encoding.UTF8); tp.TableId = new FName(assetF, 0, 0); }
                         changedF++;
                     }
                 }
@@ -422,6 +423,6 @@ static int ApplyValue(PropertyData pd, string raw) {
     return 0;
 }
 class RowSpec { public string Name = ""; public string Base = ""; public Dictionary<string, string>? Set; }
-class RowFieldSpec { public string? Value; public string? Civ; public bool Literal; }
+class RowFieldSpec { public string? Value; public string? Civ; public bool Literal; public string? History; }
 
 

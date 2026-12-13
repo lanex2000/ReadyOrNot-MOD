@@ -8,15 +8,19 @@
 - `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(58 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
 - `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(132 项,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- `Content/`、`Plugins/`:71 把被改武器的成品资产(65 把主包 + 6 把 DLC),直接当打包源
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(144 项,约 520KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
 ```
-mkdir stage\ReadyOrNot\Content\Blueprints\DataTables
-copy mods\ammo-expansion\Content\Blueprints\DataTables\AmmoDataTable.* stage\ReadyOrNot\Content\Blueprints\DataTables\
+mkdir stage\ReadyOrNot
+xcopy mods\ammo-expansion\Content stage\ReadyOrNot\Content /E /I /Y
+xcopy mods\ammo-expansion\Plugins stage\ReadyOrNot\Plugins /E /I /Y
 tools\repak.exe pack stage out\pakchunk1610-Mod_AmmoExpansion_P.pak --version V11 --compression Oodle
 ```
+
+资产已在仓里,别再只拷 `AmmoDataTable`:那样会把 144 项的包覆盖成 2 项
 
 从原版表重做(需要 `Binaries\Win64\Mappings.usmap`):
 
@@ -53,7 +57,7 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 - 每行 `AmmoVariety` 只换标签(M995/Mk262/SABOT 等),GUID 沿用基准行,配装台标题显示 `<口径> <标签>`
 - `AmmoDescription` 仍指基准行的本地化键,所以介绍文案还是原版 AP/JHP 那几句
-- 自定义介绍文案试过两条都不通:① 写回 `loc_ItemDescriptions` 会让游戏异步加载时报 Corrupt data(实测崩);② `RoNCustomAmmoNamer` 纯 Lua 改显示名,但 UE4SS 3.0.1 不支持向 FText 写入(`push_textproperty ... not supported`)
+- 自定义介绍文案三条路都不通:① 写回 `loc_ItemDescriptions` 会让游戏异步加载时报 Corrupt data(实测崩);② 把 `AmmoDescription` 改成 `TextHistoryType.None` 内联文本,写回后资产直接退化成 RawExport(实测);③ `RoNCustomAmmoNamer` 纯 Lua 改显示名,但 UE4SS 3.0.1 不支持向 FText 写入(`push_textproperty ... not supported`)
 - 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)
 
 ## 已知与未验
@@ -66,7 +70,9 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 - 可选弹种写在武器蓝图 CDO 的 `AmmunitionTypes` 数组里,新行必须挂进该数组才会出现在配装台
 - 工具:`addname <武器.uasset> <CDO导出名> AmmunitionTypes <新行名> <out> [usmap]`
-- 已处理 65 把玩家武器(全部 `Primary_*`/`Secondary_*`),按各枪现有行名映射同口径新弹种
+- 已处理 71 把:主包 65 把(`WeaponsRevised/`)+ DLC 6 把
+- DLC 已补:`BP_Primary_Mossberg590Mv2`、`_FDE`、`BP_Primary_GA12_SBS`(这三把从 `mods/v1.6-clean` 的 12 发底板改,避免 1610 顶掉 1600 的弹容)、`BP_Secondary_G18C`、`Primary_RTWC`(6.5x48)、`Primary_KRISSVector`
+- DLC 跳过:`BP_Primary_GA12_SBSLL`(豆袋)、`Primary_W870LL_FlashThunder`(闪光弹)
 - 跳过 8 把:`MK18_Blue`、`G19_Blue`(单弹种变体)、`P250`(9x17 不在扩展范围)、`VKS`、`VKS_V2`、`TCR`、`Pepperball_MLO`(辣椒球)、`W870LL`(训练豆袋)
 - 只动玩家武器,嫌犯武器不在本包
 
