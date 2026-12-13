@@ -7,8 +7,8 @@
 
 - `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(58 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
-- `Content/Localization/Game/en/loc_ItemDescriptions.uasset` / `.uexp`:新增 17 条中文名称与介绍
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(134 项,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(132 项,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -51,14 +51,15 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 ## 名称与介绍
 
-- 每行 `AmmoVariety` 用独立 GUID(`5A1000NN…`)并带标签(M995/Mk262/SABOT 等),配装台标题显示 `<口径> <标签>`
-- `AmmoDescription` 指向新增本地化键(键名即行名),文案在 `Content/Localization/Game/en/loc_ItemDescriptions`,17 条中文
-- 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)→ `addstrtable`(loc-entries.json)
+- 每行 `AmmoVariety` 只换标签(M995/Mk262/SABOT 等),GUID 沿用基准行,配装台标题显示 `<口径> <标签>`
+- `AmmoDescription` 仍指基准行的本地化键,所以介绍文案还是原版 AP/JHP 那几句
+- 自定义介绍文案试过两条都不通:① 写回 `loc_ItemDescriptions` 会让游戏异步加载时报 Corrupt data(实测崩);② `RoNCustomAmmoNamer` 纯 Lua 改显示名,但 UE4SS 3.0.1 不支持向 FText 写入(`push_textproperty ... not supported`)
+- 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)
 
 ## 已知与未验
 
-- `AmmoVariety` / `AmmoCaliber` / `AmmoDescription` / `LoadoutIcon` 直接沿用基准行,没有生成新 GUID 与本地化键;配装界面如果读这几项,新弹会显示成基准弹的名字与图标
-- 新行能否被原版武器选到未验:取决于武器蓝图是否按口径枚举弹药行;若配装台看不到新行,就只能改成「改现有行数值」这条保底路
+- `AmmoCaliber` / `LoadoutIcon` 沿用基准行;`LoadoutIcon` 是图标索引,新弹图标与基准弹相同
+- 新行已在配装台出现(5.56 变 4 条),选弹机制确认可用
 - 已装进游戏 `Paks\mods\`,块号 1610 高于现役 1600,两者资产不重叠
 
 ## 武器侧(2026-12-13 补)

@@ -3,153 +3,102 @@
   "AmmoVariety": {
    "value": "5A100000000000000000000000000000",
    "civ": "M995"
-  },
-  "AmmoDescription": {
-   "value": "556x45_M995"
   }
  },
  "556x45_Mk262": {
   "AmmoVariety": {
    "value": "5A100001000000000000000000000000",
    "civ": "Mk262"
-  },
-  "AmmoDescription": {
-   "value": "556x45_Mk262"
   }
  },
  "300AAC_AP": {
   "AmmoVariety": {
    "value": "5A100002000000000000000000000000",
    "civ": "AP"
-  },
-  "AmmoDescription": {
-   "value": "300AAC_AP"
   }
  },
  "545x39_7N39": {
   "AmmoVariety": {
    "value": "5A100003000000000000000000000000",
    "civ": "7N39"
-  },
-  "AmmoDescription": {
-   "value": "545x39_7N39"
   }
  },
  "6.5x48_AP": {
   "AmmoVariety": {
    "value": "5A100004000000000000000000000000",
    "civ": "AP"
-  },
-  "AmmoDescription": {
-   "value": "6.5x48_AP"
   }
  },
  "762x39_BP": {
   "AmmoVariety": {
    "value": "5A100005000000000000000000000000",
    "civ": "BP"
-  },
-  "AmmoDescription": {
-   "value": "762x39_BP"
   }
  },
  "762x51_M993": {
   "AmmoVariety": {
    "value": "5A100006000000000000000000000000",
    "civ": "M993"
-  },
-  "AmmoDescription": {
-   "value": "762x51_M993"
   }
  },
  "4.6x30_DM11": {
   "AmmoVariety": {
    "value": "5A100007000000000000000000000000",
    "civ": "DM11"
-  },
-  "AmmoDescription": {
-   "value": "4.6x30_DM11"
   }
  },
  "57x28_SS190": {
   "AmmoVariety": {
    "value": "5A100008000000000000000000000000",
    "civ": "SS190"
-  },
-  "AmmoDescription": {
-   "value": "57x28_SS190"
   }
  },
  "9x19_7N31": {
   "AmmoVariety": {
    "value": "5A100009000000000000000000000000",
    "civ": "7N31"
-  },
-  "AmmoDescription": {
-   "value": "9x19_7N31"
   }
  },
  "10x25_Underwood": {
   "AmmoVariety": {
    "value": "5A10000A000000000000000000000000",
    "civ": "UW"
-  },
-  "AmmoDescription": {
-   "value": "10x25_Underwood"
   }
  },
  "45ACP_RIP": {
   "AmmoVariety": {
    "value": "5A10000B000000000000000000000000",
    "civ": "RIP"
-  },
-  "AmmoDescription": {
-   "value": "45ACP_RIP"
   }
  },
  "12ga_Flechette": {
   "AmmoVariety": {
    "value": "5A10000C000000000000000000000000",
    "civ": "FLE"
-  },
-  "AmmoDescription": {
-   "value": "12ga_Flechette"
   }
  },
  "12ga_Sabot": {
   "AmmoVariety": {
    "value": "5A10000D000000000000000000000000",
    "civ": "SABOT"
-  },
-  "AmmoDescription": {
-   "value": "12ga_Sabot"
   }
  },
  "12ga_MagnumBuck": {
   "AmmoVariety": {
    "value": "5A10000E000000000000000000000000",
    "civ": "MAG"
-  },
-  "AmmoDescription": {
-   "value": "12ga_MagnumBuck"
   }
  },
  "357_HardCast": {
   "AmmoVariety": {
    "value": "5A10000F000000000000000000000000",
    "civ": "HC"
-  },
-  "AmmoDescription": {
-   "value": "357_HardCast"
   }
  },
  "50AE_Juggernaut": {
   "AmmoVariety": {
    "value": "5A100010000000000000000000000000",
    "civ": "JUGG"
-  },
-  "AmmoDescription": {
-   "value": "50AE_Juggernaut"
   }
  }
 }
