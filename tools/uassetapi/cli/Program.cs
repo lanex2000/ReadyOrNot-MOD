@@ -369,7 +369,7 @@ try {
             UAsset assetF = usmapF != null ? new UAsset(srcF, EngineVersion.VER_UE5_3, new Usmap(usmapF), 0) : new UAsset(srcF, EngineVersion.VER_UE5_3);
             var specObj = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, RowFieldSpec>>>(File.ReadAllText(specF));
             if (specObj == null) { Console.Error.WriteLine("bad spec"); return 1; }
-            int changedF = 0; var missed = new List<string>();
+            int changedF = 0; int fieldsN = 0; var missed = new List<string>();
             foreach (var ex in assetF.Exports) {
                 if (ex is not DataTableExport dteF || dteF.Table == null || dteF.Table.Data == null) continue;
                 foreach (var row in dteF.Table.Data) {
@@ -378,7 +378,12 @@ try {
                     foreach (var kv in specObj[rn]) {
                         PropertyData? hit = null;
                         foreach (var pd in row.Value) if (pd.Name.ToString() == kv.Key) { hit = pd; break; }
-                        if (hit is not TextPropertyData tp) { missed.Add(rn + "." + kv.Key); continue; }
+                        if (hit is not TextPropertyData) {
+                            if (hit != null && kv.Value.Value != null) { fieldsN += ApplyValue(hit, kv.Value.Value); changedF++; }
+                            else missed.Add(rn + "." + kv.Key);
+                            continue;
+                        }
+                        var tp = (TextPropertyData)hit;
                         tp.Value = new FString(kv.Value.Value ?? "", Encoding.UTF8);
                         if (kv.Value.Civ != null) tp.CultureInvariantString = new FString(kv.Value.Civ, Encoding.UTF8);
                         if (kv.Value.Literal) tp.HistoryType = TextHistoryType.Base;
@@ -390,7 +395,7 @@ try {
             if (missed.Count > 0) Console.Error.WriteLine("missed: " + string.Join(",", missed));
             if (changedF == 0) { Console.Error.WriteLine("nothing changed"); return 1; }
             assetF.Write(outF);
-            Console.WriteLine("changed=" + changedF + " -> " + outF);
+            Console.WriteLine("changed=" + changedF + " numericWrites=" + fieldsN + " -> " + outF);
             return 0;
         }
         case "setnamearray": {

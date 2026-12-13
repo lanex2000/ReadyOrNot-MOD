@@ -1,0 +1,72 @@
+{
+ "556x45_M995": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "300AAC_AP": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "545x39_7N39": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "6.5x48_AP": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "762x39_BP": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "762x51_M993": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "4.6x30_DM11": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "57x28_SS190": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "9x19_7N31": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "10x25_Underwood": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "12ga_Flechette": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "12ga_Sabot": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "357_HardCast": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "50AE_Juggernaut": {
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ }
+}
