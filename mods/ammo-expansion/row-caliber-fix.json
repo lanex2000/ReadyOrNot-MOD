@@ -1,0 +1,14 @@
+{
+ "6.5x48FMJ": {
+  "AmmoCaliber": {
+   "value": "6.5x48mm",
+   "civ": "6.5x48mm"
+  }
+ },
+ "6.5x48JHP": {
+  "AmmoCaliber": {
+   "value": "6.5x48mm",
+   "civ": "6.5x48mm"
+  }
+ }
+}

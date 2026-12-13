@@ -55,8 +55,9 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 ## 名称与介绍
 
-- 每行 `AmmoVariety` 只换标签(M995/Mk262/SABOT 等),GUID 沿用基准行,配装台标题显示 `<口径> <标签>`
-- `AmmoDescription` 仍指基准行的本地化键,所以介绍文案还是原版 AP/JHP 那几句
+- 标签只放弹种,不带口径:配装台已经单列一行显示口径,再带一次就是 `7.62X51MM 7.62X51 FMJ` 这种重复
+- 新增 17 行同时给独立 `AmmoVariety` GUID(`5A1000NN…`),沿用基准行 GUID 会被界面并到基准弹那一条上
+- 新增行 `AmmoDescription` 改挂同类型家族键:AP/BP/HC→`ammo.MidCaliber.FMJ`、OTM→`ammo.MidCaliber.JHP`、手枪类→`ammo.SmallCaliber.*`、SABOT→`ammo.Slug`、FLE/MAG→`ammo.Buckshot`
 - 自定义介绍文案三条路都不通:① 写回 `loc_ItemDescriptions` 会让游戏异步加载时报 Corrupt data(实测崩);② 把 `AmmoDescription` 改成 `TextHistoryType.None` 内联文本,写回后资产直接退化成 RawExport(实测);③ `RoNCustomAmmoNamer` 纯 Lua 改显示名,但 UE4SS 3.0.1 不支持向 FText 写入(`push_textproperty ... not supported`)
 - 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)
 
@@ -76,9 +77,11 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 ## 弹药显示名
 
-标签统一成「口径 + 弹种」,原版 40 行也一并改(`row-labels-base.json`):
+标签只写弹种,口径交给配装台那一行显示;原版 40 行与新 17 行同一套(`row-fields.json`):
 
-- 原版:`5.56 FMJ/JHP`、`.300 FMJ/JHP`、`9mm FMJ/JHP`、`.45 FMJ/JHP`、`7.62x51 FMJ/JHP`、`12ga Buck/Slug`、`4.6 FMJ/JHP`、`5.7 FMJ/JHP`、`6.5 FMJ/JHP` 等
+- 原版:`FMJ/JHP`、`Buck/Slug/Beanbag/Breach/Flash`、`Taser`、`Pepperball`、`Sawn-off`、`JHP-S`
+- 新增:`AP`、`OTM`、`BP`、`HC`、`RIP`、`FLE`、`SABOT`、`MAG`
+- 顺手修了 `6.5x48` 两行口径原文写成 `6.5x48FMJ` 的问题,改为 `6.5x48mm`
 - 新增:`5.56 AP`、`5.56 OTM`、`.300 AP`、`5.45 AP`、`6.5 AP`、`7.62 BP`、`7.62 AP`、`4.6 AP`、`5.7 AP`、`9mm AP`、`10mm HC`、`.45 RIP`、`12ga FLE/SABOT/MAG`、`.357 HC`、`.50 AP`
 - 新增行同时给独立 `AmmoVariety` GUID(`5A1000NN…`):沿用基准行 GUID 会被界面并到基准弹那一条上
 - 上述全部写在 `row-fields.json` 一份规格里,一次 `setrowfields` 应用
