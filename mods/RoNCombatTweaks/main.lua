@@ -112,25 +112,8 @@ local function clearInjury(pawn, hcomp, label)
         if n0 == 1 or n0 % 120 == 0 then log("清伤 %s: 未找到生命组件(第%d次)", label, n0) end
         return
     end
-    local probe = (injuryCount[label] or 0) < 2
-    if probe then
-        local cname = "?"
-        pcall(function() cname = ch:GetFullName() end)
-        local fns = {}
-        pcall(function()
-            local cls = ch:GetClass()
-            cls:ForEachFunction(function(f)
-                local full = ""
-                pcall(function() full = f:GetFullName() end)
-                if full ~= "" and (full:find("Limb") or full:find("Heal") or full:find("Reset") or full:find("Injur")) then
-                    fns[#fns + 1] = tostring(full)
-                end
-            end)
-        end)
-        log("探针 %s: 组件=%s 相关函数 %d 个: %s", label, tostring(cname), #fns, table.concat(fns, " | "))
-    end
-    local wounded = 0
-    local before, after = {}, {}
+    local probe = (injuryCount[label] or 0) < 1
+    local wounded, before = 0, {}
     for _, ln in ipairs(LIMBS) do
         pcall(function()
             local limb = ch[ln]
@@ -139,27 +122,34 @@ local function clearInjury(pawn, hcomp, label)
             if type(mx) ~= "number" or mx <= 0 then mx = limb.OriginalMaxHealth end
             if type(mx) ~= "number" or mx <= 0 then return end
             local cur = limb.Health
-            if probe then log("探针 %s: %s Health=%s MaxHealth=%s MaxTickets=%s", label, ln, tostring(cur), tostring(limb.MaxHealth), tostring(limb.MaxTickets)) end
+            if probe then log("探针 %s: %s Health=%s MaxHealth=%s Tickets=%s/%s", label, ln, tostring(cur), tostring(mx), tostring(limb.Tickets), tostring(limb.MaxTickets)) end
             if type(cur) ~= "number" or cur < mx - 0.001 then
                 wounded = wounded + 1
                 before[#before + 1] = string.format("%s %s/%.0f", ln, tostring(cur), mx)
-                limb.Health = mx
-                if type(limb.Tickets) == "number" and type(limb.MaxTickets) == "number" and limb.Tickets < limb.MaxTickets then
-                    limb.Tickets = limb.MaxTickets
-                end
-                local rb = nil
-                pcall(function() rb = ch[ln].Health end)
-                after[#after + 1] = string.format("%s=%s(rb=%s)", ln, tostring(limb.Health), tostring(rb))
             end
         end)
     end
-    if wounded > 0 then
-        pcall(function() if pawn.CharacterMovement ~= nil then pawn.CharacterMovement.MaxWalkSpeed = TARGET_WALK end end)
-        local n = (injuryCount[label] or 0) + 1
-        injuryCount[label] = n
-        if n <= 5 or n % 60 == 0 then
-            log("清伤 %s: %d 处(%s) 回写后 %s", label, wounded, table.concat(before, ","), table.concat(after, ","))
-        end
+    if wounded == 0 then return end
+    -- 原生重置:CharacterHealthComponent 上确认存在 ResetAllLimbHealth / ResetAllLimbTickets / SetCurrentLimbHealthToMax
+    local called = {}
+    pcall(function() ch:ResetAllLimbHealth(); called[#called + 1] = "health" end)
+    pcall(function() ch:ResetAllLimbTickets(); called[#called + 1] = "tickets" end)
+    if #called == 0 then
+        pcall(function() ch:SetCurrentLimbHealthToMax(); called[#called + 1] = "setmax" end)
+    end
+    local after = {}
+    for _, ln in ipairs(LIMBS) do
+        pcall(function()
+            local limb = ch[ln]
+            if limb == nil then return end
+            after[#after + 1] = string.format("%s=%s", ln, tostring(limb.Health))
+        end)
+    end
+    pcall(function() if pawn.CharacterMovement ~= nil then pawn.CharacterMovement.MaxWalkSpeed = TARGET_WALK end end)
+    local n = (injuryCount[label] or 0) + 1
+    injuryCount[label] = n
+    if n <= 5 or n % 60 == 0 then
+        log("清伤 %s: %d 处(%s) 调用=%s 之后 %s", label, wounded, table.concat(before, ","), table.concat(called, "+"), table.concat(after, ","))
     end
 end
 
