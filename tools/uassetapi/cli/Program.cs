@@ -393,6 +393,30 @@ try {
             Console.WriteLine("changed=" + changedF + " -> " + outF);
             return 0;
         }
+        case "setnamearray": {
+            // setnamearray <in.uasset> <cdoExportName> <propName> <v1[,v2..]> <out.uasset> [usmap]
+            if (args.Length < 6) { Console.Error.WriteLine("usage: setnamearray <in> <cdoExport> <prop> <v1[,v2..]> <out> [usmap]"); return 2; }
+            var srcR = args[1]; var expR = args[2]; var propR = args[3]; var valsR = args[4].Split(','); var outR = args[5];
+            string? usmapR = args.Length > 6 && !string.IsNullOrWhiteSpace(args[6]) ? args[6] : null;
+            UAsset assetR = usmapR != null ? new UAsset(srcR, EngineVersion.VER_UE5_3, new Usmap(usmapR), 0) : new UAsset(srcR, EngineVersion.VER_UE5_3);
+            NormalExport? targetR = null;
+            foreach (var ex in assetR.Exports) { if (ex is NormalExport ne && ne.ObjectName.ToString().Contains(expR)) { targetR = ne; break; } }
+            if (targetR == null) { Console.Error.WriteLine("export not found: " + expR); return 1; }
+            ArrayPropertyData? arrR = null;
+            foreach (var pd in targetR.Data) { if (pd.Name.ToString() == propR && pd is ArrayPropertyData a) { arrR = a; break; } }
+            if (arrR == null) { Console.Error.WriteLine("array prop not found: " + propR); return 1; }
+            var listR = new List<PropertyData>();
+            int idxR = 0;
+            foreach (var v in valsR) {
+                var npd = new NamePropertyData(new FName(assetR, (idxR++).ToString(CultureInfo.InvariantCulture), 0));
+                npd.Value = new FName(assetR, v, 0);
+                listR.Add(npd);
+            }
+            arrR.Value = listR.ToArray();
+            assetR.Write(outR);
+            Console.WriteLine("export=" + targetR.ObjectName + " prop=" + propR + " replaced=" + valsR.Length + " -> " + outR);
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;

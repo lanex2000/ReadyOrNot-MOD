@@ -1,104 +1,87 @@
 {
  "556x45_M995": {
   "AmmoVariety": {
-   "value": "5A100000000000000000000000000000",
-   "civ": "M995"
+   "civ": "5.56 AP"
   }
  },
  "556x45_Mk262": {
   "AmmoVariety": {
-   "value": "5A100001000000000000000000000000",
-   "civ": "Mk262"
+   "civ": "5.56 OTM"
   }
  },
  "300AAC_AP": {
   "AmmoVariety": {
-   "value": "5A100002000000000000000000000000",
-   "civ": "AP"
+   "civ": ".300 AP"
   }
  },
  "545x39_7N39": {
   "AmmoVariety": {
-   "value": "5A100003000000000000000000000000",
-   "civ": "7N39"
+   "civ": "5.45 AP"
   }
  },
  "6.5x48_AP": {
   "AmmoVariety": {
-   "value": "5A100004000000000000000000000000",
-   "civ": "AP"
+   "civ": "6.5 AP"
   }
  },
  "762x39_BP": {
   "AmmoVariety": {
-   "value": "5A100005000000000000000000000000",
-   "civ": "BP"
+   "civ": "7.62 BP"
   }
  },
  "762x51_M993": {
   "AmmoVariety": {
-   "value": "5A100006000000000000000000000000",
-   "civ": "M993"
+   "civ": "7.62 AP"
   }
  },
  "4.6x30_DM11": {
   "AmmoVariety": {
-   "value": "5A100007000000000000000000000000",
-   "civ": "DM11"
+   "civ": "4.6 AP"
   }
  },
  "57x28_SS190": {
   "AmmoVariety": {
-   "value": "5A100008000000000000000000000000",
-   "civ": "SS190"
+   "civ": "5.7 AP"
   }
  },
  "9x19_7N31": {
   "AmmoVariety": {
-   "value": "5A100009000000000000000000000000",
-   "civ": "7N31"
+   "civ": "9mm AP"
   }
  },
  "10x25_Underwood": {
   "AmmoVariety": {
-   "value": "5A10000A000000000000000000000000",
-   "civ": "UW"
+   "civ": "10mm HC"
   }
  },
  "45ACP_RIP": {
   "AmmoVariety": {
-   "value": "5A10000B000000000000000000000000",
-   "civ": "RIP"
+   "civ": ".45 RIP"
   }
  },
  "12ga_Flechette": {
   "AmmoVariety": {
-   "value": "5A10000C000000000000000000000000",
-   "civ": "FLE"
+   "civ": "12ga FLE"
   }
  },
  "12ga_Sabot": {
   "AmmoVariety": {
-   "value": "5A10000D000000000000000000000000",
-   "civ": "SABOT"
+   "civ": "12ga SABOT"
   }
  },
  "12ga_MagnumBuck": {
   "AmmoVariety": {
-   "value": "5A10000E000000000000000000000000",
-   "civ": "MAG"
+   "civ": "12ga MAG"
   }
  },
  "357_HardCast": {
   "AmmoVariety": {
-   "value": "5A10000F000000000000000000000000",
-   "civ": "HC"
+   "civ": ".357 HC"
   }
  },
  "50AE_Juggernaut": {
   "AmmoVariety": {
-   "value": "5A100010000000000000000000000000",
-   "civ": "JUGG"
+   "civ": ".50 AP"
   }
  }
 }

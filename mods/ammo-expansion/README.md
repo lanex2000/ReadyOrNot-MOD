@@ -9,7 +9,7 @@
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
 - `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
 - `Content/`、`Plugins/`:71 把被改武器的成品资产(65 把主包 + 6 把 DLC),直接当打包源
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(144 项,约 520KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(146 项,约 520KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -59,6 +59,24 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 - `AmmoDescription` 仍指基准行的本地化键,所以介绍文案还是原版 AP/JHP 那几句
 - 自定义介绍文案三条路都不通:① 写回 `loc_ItemDescriptions` 会让游戏异步加载时报 Corrupt data(实测崩);② 把 `AmmoDescription` 改成 `TextHistoryType.None` 内联文本,写回后资产直接退化成 RawExport(实测);③ `RoNCustomAmmoNamer` 纯 Lua 改显示名,但 UE4SS 3.0.1 不支持向 FText 写入(`push_textproperty ... not supported`)
 - 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)
+
+## 口径对齐(2026-12-13 补)
+
+原版有 6 把枪的 `AmmunitionTypes` 与自身 `CurrentAmmoType` 口径对不上,已按 CDO 口径重挂:
+
+| 枪 | 原挂 | 改为 |
+| --- | --- | --- |
+| Primary_MCX / Primary_F90 | 556x45FMJ/JHP | 300AACFMJ, 300AACJHP, 300AAC_AP |
+| Primary_DDM4PDW | 300AACFMJ/JHP | 556x45FMJ, 556x45JHP, 556x45_M995, 556x45_Mk262 |
+| Secondary_FN509 | 9x19FMJ/JHP | 57x28FMJ, 57x28JHP, 57x28_SS190 |
+| Primary_UMP9 | 9x19FMJ/JHP | 45FMJ, 45JHP, 45JHP_S, 45ACP_RIP |
+| Primary_MK18_Blue | 9x19JHP | 556x45FMJ, 556x45JHP, 556x45_M995, 556x45_Mk262 |
+
+工具:`setnamearray <武器> <CDO> AmmunitionTypes <列表> <out> [usmap]`(整体替换,不追加)
+
+## 弹药显示名
+
+标签统一成「口径 + 弹种」:5.56 AP / 5.56 OTM / .300 AP / 5.45 AP / 6.5 AP / 7.62 BP / 7.62 AP / 4.6 AP / 5.7 AP / 9mm AP / 10mm HC / .45 RIP / 12ga FLE / 12ga SABOT / 12ga MAG / .357 HC / .50 AP
 
 ## 已知与未验
 
