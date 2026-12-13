@@ -10,6 +10,7 @@ tools/uassetapi/cli/bin/
 tools/uassetapi/cli/obj/
 
 # 解包素材与产物
+$d/
 work/lists/
 work/test-paks/
 out/*.pak
