@@ -104,63 +104,88 @@ local function getHealthComp(pawn, hcomp)
     if found then return found.value end
     return nil
 end
--- 肢体结构 LimbHealthData(Mappings.usmap):Health/MaxHealth/OriginalMaxHealth/Tickets/MaxTickets
+-- 受伤标记在 ReadyOrNotPlayerState 上(usmap 实证):bHeadInjured/bTorsoInjured/b{Left,Right}{Arm,Leg}Injured
+local INJURY_FLAGS = { "bHeadInjured", "bTorsoInjured", "bLeftArmInjured", "bRightArmInjured", "bLeftLegInjured", "bRightLegInjured" }
 local function clearInjury(pawn, hcomp, label)
     local ch = getHealthComp(pawn, hcomp)
-    if not valid(ch) then
+    local ps
+    pcall(function() ps = pawn.PlayerState end)
+    if not valid(ch) and not valid(ps) then
         local n0 = (injuryCount[label] or 0) + 1
         injuryCount[label] = n0
-        if n0 == 1 or n0 % 120 == 0 then log("清伤 %s: 未找到生命组件(第%d次)", label, n0) end
+        if n0 == 1 or n0 % 120 == 0 then log("清伤 %s: 生命组件与 PlayerState 都取不到(第%d次)", label, n0) end
         return
     end
     local probe = not probed[label]
     if probe then
         probed[label] = true
         local ok1, ok2 = false, false
-        pcall(function() ch:ResetAllLimbHealth(); ok1 = true end)
-        pcall(function() ch:ResetAllLimbTickets(); ok2 = true end)
-        log("能力自测 %s: ResetAllLimbHealth=%s ResetAllLimbTickets=%s", label, tostring(ok1), tostring(ok2))
+        if valid(ch) then
+            pcall(function() ch:ResetAllLimbHealth(); ok1 = true end)
+            pcall(function() ch:ResetAllLimbTickets(); ok2 = true end)
+        end
+        log("能力自测 %s: ResetAllLimbHealth=%s ResetAllLimbTickets=%s PlayerState=%s", label, tostring(ok1), tostring(ok2), tostring(valid(ps)))
+    end
+    local marks = {}
+    if valid(ps) then
+        for _, f in ipairs(INJURY_FLAGS) do
+            local v = nil
+            pcall(function() v = ps[f] end)
+            if v == true then marks[#marks + 1] = f end
+        end
     end
     local wounded, before = 0, {}
-    for _, ln in ipairs(LIMBS) do
-        pcall(function()
-            local limb = ch[ln]
-            if limb == nil then return end
-            local mx = limb.MaxHealth
-            if type(mx) ~= "number" or mx <= 0 then mx = limb.OriginalMaxHealth end
-            if type(mx) ~= "number" or mx <= 0 then return end
-            local cur = limb.Health
-            if probe then log("探针 %s: %s Health=%s MaxHealth=%s Tickets=%s/%s", label, ln, tostring(cur), tostring(mx), tostring(limb.Tickets), tostring(limb.MaxTickets)) end
-            local tk, mtk = limb.Tickets, limb.MaxTickets
-            local lowHealth = type(cur) ~= "number" or cur < mx - 0.001
-            local lowTickets = type(tk) == "number" and type(mtk) == "number" and tk < mtk
-            if lowHealth or lowTickets then
-                wounded = wounded + 1
-                before[#before + 1] = string.format("%s %s/%.0f T%s/%s", ln, tostring(cur), mx, tostring(tk), tostring(mtk))
-            end
-        end)
+    if valid(ch) then
+        for _, ln in ipairs(LIMBS) do
+            pcall(function()
+                local limb = ch[ln]
+                if limb == nil then return end
+                local mx = limb.MaxHealth
+                if type(mx) ~= "number" or mx <= 0 then mx = limb.OriginalMaxHealth end
+                if type(mx) ~= "number" or mx <= 0 then return end
+                local cur = limb.Health
+                if probe then log("探针 %s: %s Health=%s MaxHealth=%s Tickets=%s/%s", label, ln, tostring(cur), tostring(mx), tostring(limb.Tickets), tostring(limb.MaxTickets)) end
+                local tk, mtk = limb.Tickets, limb.MaxTickets
+                local lowHealth = type(cur) ~= "number" or cur < mx - 0.001
+                local lowTickets = type(tk) == "number" and type(mtk) == "number" and tk < mtk
+                if lowHealth or lowTickets then
+                    wounded = wounded + 1
+                    before[#before + 1] = string.format("%s %s/%.0f T%s/%s", ln, tostring(cur), mx, tostring(tk), tostring(mtk))
+                end
+            end)
+        end
     end
-    if wounded == 0 then return end
-    -- 原生重置:CharacterHealthComponent 上确认存在 ResetAllLimbHealth / ResetAllLimbTickets / SetCurrentLimbHealthToMax
-    local called = {}
-    pcall(function() ch:ResetAllLimbHealth(); called[#called + 1] = "health" end)
-    pcall(function() ch:ResetAllLimbTickets(); called[#called + 1] = "tickets" end)
-    if #called == 0 then
-        pcall(function() ch:SetCurrentLimbHealthToMax(); called[#called + 1] = "setmax" end)
+    local speedLoss = 0
+    pcall(function()
+        local v = pawn.SpeedPercentLossPerLegInjury
+        if type(v) == "number" and v > 0 then speedLoss = v; pawn.SpeedPercentLossPerLegInjury = 0 end
+    end)
+    if #marks == 0 and wounded == 0 and speedLoss == 0 then return end
+    local cleared = {}
+    if valid(ps) then
+        for _, f in ipairs(marks) do
+            pcall(function() ps[f] = false; cleared[#cleared + 1] = f end)
+        end
+    end
+    if valid(ch) then
+        pcall(function() ch:ResetAllLimbHealth(); cleared[#cleared + 1] = "limbHealth" end)
+        pcall(function() ch:ResetAllLimbTickets(); cleared[#cleared + 1] = "limbTickets" end)
     end
     local after = {}
-    for _, ln in ipairs(LIMBS) do
-        pcall(function()
-            local limb = ch[ln]
-            if limb == nil then return end
-            after[#after + 1] = string.format("%s=%s", ln, tostring(limb.Health))
-        end)
+    if valid(ch) then
+        for _, ln in ipairs(LIMBS) do
+            pcall(function()
+                local limb = ch[ln]
+                if limb == nil then return end
+                after[#after + 1] = string.format("%s=%s", ln, tostring(limb.Health))
+            end)
+        end
     end
     pcall(function() if pawn.CharacterMovement ~= nil then pawn.CharacterMovement.MaxWalkSpeed = TARGET_WALK end end)
     local n = (injuryCount[label] or 0) + 1
     injuryCount[label] = n
     if n <= 5 or n % 60 == 0 then
-        log("清伤 %s: %d 处(%s) 调用=%s 之后 %s", label, wounded, table.concat(before, ","), table.concat(called, "+"), table.concat(after, ","))
+        log("清伤 %s: 标记%d(%s) 肢体%d(%s) 减速=%s 调用=%s 之后 %s", label, #marks, table.concat(marks, ","), wounded, table.concat(before, ","), tostring(speedLoss), table.concat(cleared, "+"), table.concat(after, ","))
     end
 end
 
@@ -258,5 +283,5 @@ local function tick()
 end
 
 -- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
-log("脚本已加载 v10 自测版")
+log("脚本已加载 v11 标记版")
 tick()

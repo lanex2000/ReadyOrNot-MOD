@@ -486,6 +486,36 @@ try {
             }
             return 0;
         }
+        case "usmapprops": {
+            // usmapprops <usmap> <propNameSubstring>
+            if (args.Length < 3) { Console.Error.WriteLine("usage: usmapprops <usmap> <propSubstr>"); return 2; }
+            var up = new Usmap(args[1]);
+            var needle = args[2];
+            foreach (var f in typeof(Usmap).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)) {
+                if (!f.FieldType.IsGenericType) continue;
+                if (f.FieldType.GetGenericArguments()[0] != typeof(string)) continue;
+                if (f.GetValue(up) is not System.Collections.IDictionary d) continue;
+                foreach (System.Collections.DictionaryEntry de in d) {
+                    var schemaName = de.Key as string ?? "";
+                    var sv = de.Value;
+                    if (sv == null) continue;
+                    object? propsObj = null;
+                    var pp = sv.GetType().GetProperty("Properties");
+                    if (pp != null) propsObj = pp.GetValue(sv);
+                    if (propsObj == null) {
+                        var pf = sv.GetType().GetField("properties", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                        if (pf != null) propsObj = pf.GetValue(sv);
+                    }
+                    if (propsObj is not System.Collections.IEnumerable props) continue;
+                    foreach (var pv in props) {
+                        var val = pv!.GetType().GetProperty("Value")?.GetValue(pv) ?? pv;
+                        var nm = val.GetType().GetField("Name")?.GetValue(val) as string;
+                        if (nm != null && nm.Contains(needle)) Console.WriteLine(schemaName + " :: " + nm);
+                    }
+                }
+            }
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;
