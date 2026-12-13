@@ -113,6 +113,22 @@ local function clearInjury(pawn, hcomp, label)
         return
     end
     local probe = (injuryCount[label] or 0) < 2
+    if probe then
+        local cname = "?"
+        pcall(function() cname = ch:GetFullName() end)
+        local fns = {}
+        pcall(function()
+            local cls = ch:GetClass()
+            cls:ForEachFunction(function(f)
+                local full = ""
+                pcall(function() full = f:GetFullName() end)
+                if full ~= "" and (full:find("Limb") or full:find("Heal") or full:find("Reset") or full:find("Injur")) then
+                    fns[#fns + 1] = tostring(full)
+                end
+            end)
+        end)
+        log("探针 %s: 组件=%s 相关函数 %d 个: %s", label, tostring(cname), #fns, table.concat(fns, " | "))
+    end
     local wounded = 0
     local before, after = {}, {}
     for _, ln in ipairs(LIMBS) do
@@ -131,7 +147,9 @@ local function clearInjury(pawn, hcomp, label)
                 if type(limb.Tickets) == "number" and type(limb.MaxTickets) == "number" and limb.Tickets < limb.MaxTickets then
                     limb.Tickets = limb.MaxTickets
                 end
-                after[#after + 1] = string.format("%s=%s", ln, tostring(limb.Health))
+                local rb = nil
+                pcall(function() rb = ch[ln].Health end)
+                after[#after + 1] = string.format("%s=%s(rb=%s)", ln, tostring(limb.Health), tostring(rb))
             end
         end)
     end
@@ -239,5 +257,5 @@ local function tick()
 end
 
 -- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
-log("脚本已加载 v7 仅核心")
+log("脚本已加载 v9 诊断版")
 tick()
