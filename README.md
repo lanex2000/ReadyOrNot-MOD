@@ -8,8 +8,8 @@
 
 - tools\  repak.exe(读写 pak v11)、repak.zip、oo2core_9_win64.dll(Oodle 解压，repak 需要)；uassetapi\cli\ = 自建 UAssetAPI 命令行(资产转 JSON 与回写，已验往返一致)；UAssetGUI.exe 弃用(本机启动即崩)；fmodel\、hexeditor\、sysinternals\、ue4ss\ 逐件约定见 tools\README.md
 - work\   解包素材。vanilla2\ = 旧版官方 BasePlayer 原始件，mod300hp\ = 300HP mod 解出的件，upd-baseplayer\ = 2026-12-04 更新后的新版官方件，lists\ = pakchunk0/99 全路径清单(各 39 万行/1 万余行)
-- build\  旧构建源(build\hp400\)，仅留档；现行解包源在 mods\v1–v9、v10–v12、v1.3
-- mods\   分版本解包源(v1–v9、v10–v12、v1.3，平铺 Config/Content)与 Lua 源码；打包前在临时目录套 ReadyOrNot 层
+- build\  旧构建源(build\hp400\)，仅留档；现行解包源在 mods\v1–v9、v1.0–v1.3
+- mods\   分版本解包源(v1–v9、v1.0–v1.3，平铺 Config/Content)与 Lua 源码；打包前在临时目录套 ReadyOrNot 层
 - out\    产出的 mod 包，命名 pakchunkNN-名称_P.pak
 
 ## 已核实的环境事实
