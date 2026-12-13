@@ -55,7 +55,7 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 - 命名统一 `pakchunk<块号>-Mod_<名字>_P.pak`
 - out\pakchunk1600-Mod_RoN_Custom_Clean_P.pak：v1.6-clean，平民与陷阱全 0(只打枪不救人)，源在 mods\v1.6-clean，已装进游戏 Content\Paks\mods\
 - out\pakchunk1600-Mod_RoN_Custom_Full_P.pak：v1.6-full，平民 25/15、陷阱 20/20(满档)，源在 mods\v1.6-full，放 out 备用
-- out\pakchunk1610-Mod_AmmoExpansion_P.pak：弹药扩展(17 行特供弹 + 74 把玩家武器挂新弹种 + 后坐力静态烤制)，源在 mods\ammo-expansion，块号 1610
+- out\pakchunk1610-Mod_AmmoExpansion_P.pak：弹药扩展(17 行特供弹 + 75 把玩家武器挂新弹种 + 后坐力静态烤制)，源在 mods\ammo-expansion，块号 1610
 - 换版：把 `out` 里对应的 pak 复制进 `mods`、覆盖同名文件即可(停用件别放 mods 目录——实测游戏启动会清掉非 `.pak` 文件，`.offpak` 两次消失)
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
