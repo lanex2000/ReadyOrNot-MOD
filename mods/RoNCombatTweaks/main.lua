@@ -94,7 +94,8 @@ end
 local injuryCount = {}
 local LIMBS = { "Head", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
 -- 生命组件:优先 pawn.CharacterHealth,取不到再按名字模糊找(历史上 findObjProp(pawn,"health") 能命中)
-local function getHealthComp(pawn)
+local function getHealthComp(pawn, hcomp)
+    if valid(hcomp) then return hcomp end
     local ch
     pcall(function() ch = pawn.CharacterHealth end)
     if valid(ch) then return ch end
@@ -104,13 +105,14 @@ local function getHealthComp(pawn)
 end
 -- 肢体结构 LimbHealthData(Mappings.usmap):Health/MaxHealth/OriginalMaxHealth/Tickets/MaxTickets
 local function clearInjury(pawn, hcomp, label)
-    local ch = getHealthComp(pawn)
+    local ch = getHealthComp(pawn, hcomp)
     if not valid(ch) then
         local n0 = (injuryCount[label] or 0) + 1
         injuryCount[label] = n0
         if n0 == 1 or n0 % 120 == 0 then log("清伤 %s: 未找到生命组件(第%d次)", label, n0) end
         return
     end
+    local probe = (injuryCount[label] or 0) < 2
     local wounded = 0
     local before, after = {}, {}
     for _, ln in ipairs(LIMBS) do
@@ -121,6 +123,7 @@ local function clearInjury(pawn, hcomp, label)
             if type(mx) ~= "number" or mx <= 0 then mx = limb.OriginalMaxHealth end
             if type(mx) ~= "number" or mx <= 0 then return end
             local cur = limb.Health
+            if probe then log("探针 %s: %s Health=%s MaxHealth=%s MaxTickets=%s", label, ln, tostring(cur), tostring(limb.MaxHealth), tostring(limb.MaxTickets)) end
             if type(cur) ~= "number" or cur < mx - 0.001 then
                 wounded = wounded + 1
                 before[#before + 1] = string.format("%s %s/%.0f", ln, tostring(cur), mx)
