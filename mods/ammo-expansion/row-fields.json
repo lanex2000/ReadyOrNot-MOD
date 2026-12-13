@@ -347,6 +347,9 @@
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.JHP"
+  },
+  "ArteryHitChance": {
+   "value": "0.8"
   }
  },
  "12ga_Flechette": {
@@ -443,6 +446,12 @@
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.JHP"
+  },
+  "HitsChance": {
+   "value": "1.0"
+  },
+  "ArteryHitChance": {
+   "value": "0.7"
   }
  },
  "762x51_ELD": {
@@ -452,6 +461,9 @@
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.JHP"
+  },
+  "HitsChance": {
+   "value": "1.0"
   }
  },
  "762x51_M198": {
@@ -506,6 +518,9 @@
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.JHP"
+  },
+  "HitsChance": {
+   "value": "1.0"
   }
  },
  "45ACP_THV": {
@@ -530,6 +545,9 @@
   },
   "ArmouredHitsChance": {
    "value": "1.0"
+  },
+  "HitsChance": {
+   "value": "1.0"
   }
  },
  "357_XTP": {
@@ -551,6 +569,36 @@
   },
   "ArmouredHitsChance": {
    "value": "1.0"
+  }
+ },
+ "9x17_AP": {
+  "AmmoVariety": {
+   "value": "5A100020000000000000000000000000",
+   "civ": "AP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  }
+ },
+ "556x45_M198": {
+  "AmmoVariety": {
+   "value": "5A100021000000000000000000000000",
+   "civ": "DUP"
+  },
+  "AmmoDescription": {
+   "value": "ammo.MidCaliber.FMJ"
+  }
+ },
+ "12ga_Frag12": {
+  "AmmoVariety": {
+   "value": "5A100022000000000000000000000000",
+   "civ": "FRAG"
+  },
+  "AmmoDescription": {
+   "value": "ammo.Slug"
   }
  }
 }

@@ -1,15 +1,15 @@
-# 弹药扩展(32 种特供弹,一期 17 + 二期 15)
+# 弹药扩展(35 种特供弹,一期 17 + 二期 15 + 补三)
 
-整表覆盖 `Content/Blueprints/DataTables/AmmoDataTable`:原版 41 行原样保留,末尾追加 32 行特供弹(全表 73 行)
+整表覆盖 `Content/Blueprints/DataTables/AmmoDataTable`:原版 41 行原样保留,末尾追加 35 行特供弹(全表 76 行)
 不动原有行,因此对任何引用原版行的枪都是零回归
 
 ## 产物
 
-- `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(73 行)
+- `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(76 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
 - `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
-- `Content/`、`Plugins/`:75 把被改武器的成品资产(66 把主包,含 `MK18_Blue` + 9 把 DLC),直接当打包源
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(152 项,约 551KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- `Content/`、`Plugins/`:76 把被改武器的成品资产(67 把主包,含 `MK18_Blue`、`P250` + 9 把 DLC),直接当打包源
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(154 项,约 558KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -20,7 +20,7 @@ xcopy mods\ammo-expansion\Plugins stage\ReadyOrNot\Plugins /E /I /Y
 tools\repak.exe pack stage out\pakchunk1610-Mod_AmmoExpansion_P.pak --version V11 --compression Oodle
 ```
 
-资产已在仓里,别再只拷 `AmmoDataTable`:那样会把 152 项的包覆盖成 2 项
+资产已在仓里,别再只拷 `AmmoDataTable`:那样会把 154 项的包覆盖成 2 项
 
 从原版表重做(需要 `Binaries\Win64\Mappings.usmap`):
 
@@ -133,6 +133,16 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 - 5.56 与 12ga 这期没有新行,对应武器不追加
 - `762x51_M198` 与 `50AE_Spall` 已抽查:`ProjectileCount=2`、`bUseSphereTrace=true`、`SpallingDamage/Radius` 均成功序列化
 
+## 补三(2026-12-14)
+
+| 行名 | 基准行 | 标签 | 要点 |
+| --- | --- | --- | --- |
+| 9x17_AP | 9x17FMJ | AP | 无视护甲,穿透 450,挂 `Secondary_P250`,补齐最后一把实弹手枪 |
+| 556x45_M198 | 556x45FMJ | DUP | 双弹丸 + 球扫,穿透 900,挂全部 5.56 武器 |
+| 12ga_Frag12 | 12gaSlug | FRAG | 伤害 60,低穿透 120,溅射 60/320,挂全部 12ga 武器 |
+
+顺手把机制字段补了几行:`45ACP_Super`/`10x25_XTP`/`762x51_ELD`/`762x39_8M3` 的 `HitsChance=1.0`(必打断),`45ACP_RIP` 与 `762x39_8M3` 的 `ArteryHitChance` 提到 0.8/0.7
+
 ## 已知与未验
 
 - `AmmoCaliber` / `LoadoutIcon` 沿用基准行;`LoadoutIcon` 是图标索引,新弹图标与基准弹相同
@@ -143,7 +153,7 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 
 - 可选弹种写在武器蓝图 CDO 的 `AmmunitionTypes` 数组里,新行必须挂进该数组才会出现在配装台
 - 工具:`addname <武器.uasset> <CDO导出名> AmmunitionTypes <新行名> <out> [usmap]`
-- 已处理 75 把:主包 66 把(`WeaponsRevised/` + `MK18_Blue`)+ DLC 9 把
+- 已处理 76 把:主包 67 把(`WeaponsRevised/` + `MK18_Blue` + `P250`)+ DLC 9 把
 - DLC 已补:`BP_Primary_Mossberg590Mv2`、`_FDE`、`BP_Primary_GA12_SBS`(这三把从 `mods/v1.6-clean` 的 12 发底板改,避免 1610 顶掉 1600 的弹容)、`BP_Secondary_G18C`、`Primary_RTWC`(6.5x48)、`Primary_KRISSVector`、`BP_Secondary_LARGrizzly` / `_Chrome`(即目录里的 MK-V / MK-V HC,.50 AE)、`BP_Pis_Secondary_S2011`(即 S2011-P,9x19)
 - 命名注意:`BP_Pis_Secondary_S2011` 文件名是 `BP_Pis_` 前缀,按 `Primary_/Secondary_` 扫会漏,以后扫武器要把 `BP_Pis_`/`BP_Rif_`/`BP_SMG_`/`BP_WP_` 一并算上
 - `BP_Secondary_LARGrizzly` 与 `_Chrome` 原 CDO 口径文本写错成 `.45 ACP`,已按弹种改成 `.50 Action Express`,并挂上 `50AE_Juggernaut`
@@ -156,6 +166,6 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 ## 后坐力(同一包)
 
 - 旧做法是 Lua 运行时按字段名乘系数,部分字段名在武器类上不存在(如 `RecoilMultiplierYaw`),属于空打
-- 改成 201 的做法:用 `mulprops` 把同一条系数表静态烤进这 75 把武器的 CDO,数值表不变
+- 改成 201 的做法:用 `mulprops` 把同一条系数表静态烤进这 76 把武器的 CDO,数值表不变
 - 命中字段:`RecoilFireStrength`、`RecoilFireStrengthFirst`、`RecoilAngleStrength`、`RecoilRandomness`、`FirstShotRecoil`、`ADSRecoilMultiplier`、`RecoilFireADSModifier`、`RecoilMultiplierPitch`、`FirstShotSpread`、`ADSSpreadMultiplier`、`VelocitySpreadMultiplier`
 - Lua 里的运行时乘法已删,避免二次相乘

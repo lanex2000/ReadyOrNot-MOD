@@ -433,5 +433,45 @@
    "DurabilityDamage": "4.0",
    "RicochetChance": "0.0001"
   }
+ },
+ {
+  "name": "9x17_AP",
+  "base": "9x17FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "450",
+   "DurabilityDamage": "2.0",
+   "ArmDamageMultiplier": "0.8",
+   "LegDamageMultiplier": "0.8",
+   "WoundSize": "45",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "556x45_M198",
+  "base": "556x45FMJ",
+  "set": {
+   "ProjectileCount": "2",
+   "bUseSphereTrace": "true",
+   "PenetrationDistance": "900",
+   "DurabilityDamage": "1.8",
+   "ArmDamageMultiplier": "0.7",
+   "LegDamageMultiplier": "0.7",
+   "WoundSize": "55",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "12ga_Frag12",
+  "base": "12gaSlug",
+  "set": {
+   "Damage": "60",
+   "PenetrationDistance": "120",
+   "SpallingDamage": "60",
+   "SpallingRadius": "320",
+   "WoundSize": "90",
+   "DurabilityDamage": "2.0",
+   "RicochetChance": "0.0001"
+  }
  }
 ]

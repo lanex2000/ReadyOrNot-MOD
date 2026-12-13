@@ -387,7 +387,7 @@ try {
                         if (kv.Value.Value != null) tp.Value = new FString(kv.Value.Value, Encoding.UTF8);
                         if (kv.Value.Civ != null) tp.CultureInvariantString = new FString(kv.Value.Civ, Encoding.UTF8);
                         if (kv.Value.Literal) tp.HistoryType = TextHistoryType.Base;
-                        if (kv.Value.History == "None") { tp.HistoryType = TextHistoryType.None; tp.Value = new FString("", Encoding.UTF8); tp.Namespace = new FString("", Encoding.UTF8); tp.TableId = new FName(assetF, 0, 0); }
+                        if (kv.Value.History == "None") { tp.HistoryType = TextHistoryType.None; tp.Value = new FString("", Encoding.UTF8); tp.Namespace = new FString("", Encoding.UTF8); }
                         changedF++;
                     }
                 }
