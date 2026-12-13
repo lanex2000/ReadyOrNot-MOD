@@ -130,6 +130,31 @@ try {
             Console.WriteLine("kept=" + kept + " removed=" + removed + " -> " + outD);
             return 0;
         }
+        case "listrows": {
+            // listrows <in.uasset> [usmap]  -> 每行: 行名 -> Archetype 导入名
+            var srcL = args[1];
+            UAsset assetL;
+            if (args.Length > 2 && !string.IsNullOrWhiteSpace(args[2]))
+                assetL = new UAsset(srcL, EngineVersion.VER_UE5_3, new Usmap(args[2]), 0);
+            else
+                assetL = new UAsset(srcL, EngineVersion.VER_UE5_3);
+            foreach (var ex in assetL.Exports) {
+                if (ex is not DataTableExport dtl || dtl.Table == null || dtl.Table.Data == null) continue;
+                foreach (var row in dtl.Table.Data) {
+                    string arch = "?";
+                    if (row.Value != null) {
+                        foreach (var pd in row.Value) {
+                            if (pd.Name.ToString() != "Archetype" || pd is not ObjectPropertyData op) continue;
+                            int v = op.Value.Index;
+                            if (v < 0) { var imp = assetL.Imports[-v - 1]; arch = imp.ObjectName.ToString(); }
+                            else if (v > 0) { var e2 = assetL.Exports[v - 1]; arch = e2.ObjectName.ToString(); }
+                        }
+                    }
+                    Console.WriteLine(row.Name.ToString() + " -> " + arch);
+                }
+            }
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;

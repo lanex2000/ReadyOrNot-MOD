@@ -7,7 +7,7 @@
 | v1.3 | 50 | 现役整合包(原记 v13)：玩家/SWAT 血量 3000、嫌犯 99/平民 25、投掷物与护甲材质、头盔耐久、CS 毒气持续 25 秒 | 已装，仅启动、血量、移速验过 |
 | v1.4 | 56 | v1.3 + 590M/590M FDE/GEN-12 SBS 弹匣 12 发(`AmmoMax` 10/10/5→12，DLC3/DLC5 蓝图覆盖) | 已装，待进游戏验 |
 | v1.5 | 90 | v1.4 + 持刀嫌犯归零(`MaxMeleeSuspects` 全0) + 嫌犯自杀关闭(17张 `AIDataTable` 的 `bCanEverSuicide` 全false) | 已装，待进游戏验 |
-| v1.6-clean | 90 | v1.5 + 16张关卡表删掉 `cv_*` 平民出生行(共78行) + 平民/陷阱全0(`MaxCivilians`/`MinCivilians`/`MaxRoamingCivilians`/`MaxTraps`/`MaxTrapsPrePlaced`/`MinTrapsPrePlaced` 共1424处归零) | 已装，待验 |
+| v1.6-clean | 90 | v1.5 + 16张关卡表删掉 `cv_*` 平民出生行(共88行,含 Gas/Training 里行名不带 cv_ 的 Civilian_* 行) + 平民/陷阱全0(`MaxCivilians`/`MinCivilians`/`MaxRoamingCivilians`/`MaxTraps`/`MaxTrapsPrePlaced`/`MinTrapsPrePlaced` 共1424处归零) | 已装，待验 |
 | v1.6-full | 90 | 同 v1.5(平民 25/15、陷阱 20/20 满档)，与 clean 二选一 | 备用 |
 | v1.2 | 50 | v1.1 + 毒气与破片伤害归零 | 已装，未单独验 |
 | v1.1 | 50 | v1.0 + 投掷物眩晕/持续/伤害、凯夫拉与钢板吸收、全部头盔耐久；探针加 inventory 与 HUD | 已装，启动、回血与移速验过 |
