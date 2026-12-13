@@ -1,0 +1,223 @@
+[
+ {
+  "name": "556x45_M995",
+  "base": "556x45FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "1500",
+   "DurabilityDamage": "2.5",
+   "ArmDamageMultiplier": "0.8",
+   "LegDamageMultiplier": "0.8",
+   "WoundSize": "50",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "556x45_Mk262",
+  "base": "556x45JHP",
+  "set": {
+   "PenetrationDistance": "500",
+   "ArmDamageMultiplier": "1.3",
+   "LegDamageMultiplier": "1.3",
+   "HandDamageMultiplier": "0.6",
+   "FootDamageMultiplier": "0.6",
+   "WoundSize": "80",
+   "DurabilityDamage": "1.5",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "300AAC_AP",
+  "base": "300AACFMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "1200",
+   "DurabilityDamage": "2.8",
+   "ArmDamageMultiplier": "1.1",
+   "LegDamageMultiplier": "1.1",
+   "WoundSize": "65",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "545x39_7N39",
+  "base": "545x39FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "1400",
+   "DurabilityDamage": "2.5",
+   "ArmDamageMultiplier": "0.75",
+   "LegDamageMultiplier": "0.75",
+   "WoundSize": "45",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "6.5x48_AP",
+  "base": "6.5x48FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "1800",
+   "DurabilityDamage": "3.0",
+   "ArmDamageMultiplier": "0.9",
+   "LegDamageMultiplier": "0.9",
+   "WoundSize": "60",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "762x39_BP",
+  "base": "762x39FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "1600",
+   "DurabilityDamage": "3.0",
+   "ArmDamageMultiplier": "1.0",
+   "LegDamageMultiplier": "1.0",
+   "WoundSize": "70",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "762x51_M993",
+  "base": "762x51FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "2500",
+   "DurabilityDamage": "4.0",
+   "ArmDamageMultiplier": "1.1",
+   "LegDamageMultiplier": "1.1",
+   "WoundSize": "80",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "4.6x30_DM11",
+  "base": "4.6x30FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "800",
+   "DurabilityDamage": "2.0",
+   "ArmDamageMultiplier": "0.8",
+   "LegDamageMultiplier": "0.8",
+   "WoundSize": "35",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "57x28_SS190",
+  "base": "57x28FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "750",
+   "DurabilityDamage": "2.0",
+   "ArmDamageMultiplier": "0.8",
+   "LegDamageMultiplier": "0.8",
+   "WoundSize": "35",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "9x19_7N31",
+  "base": "9x19FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "650",
+   "DurabilityDamage": "2.0",
+   "ArmDamageMultiplier": "0.8",
+   "LegDamageMultiplier": "0.8",
+   "WoundSize": "45",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "10x25_Underwood",
+  "base": "10x25FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "800",
+   "DurabilityDamage": "2.5",
+   "ArmDamageMultiplier": "1.2",
+   "LegDamageMultiplier": "1.2",
+   "WoundSize": "65",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "45ACP_RIP",
+  "base": "45JHP",
+  "set": {
+   "PenetrationDistance": "300",
+   "ArmDamageMultiplier": "1.5",
+   "LegDamageMultiplier": "1.5",
+   "HandDamageMultiplier": "0.8",
+   "FootDamageMultiplier": "0.8",
+   "WoundSize": "85",
+   "DurabilityDamage": "1.5",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "12ga_Flechette",
+  "base": "12gaBuck",
+  "set": {
+   "ProjectileCount": "16",
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "600",
+   "ArmDamageMultiplier": "1.2",
+   "LegDamageMultiplier": "1.2",
+   "WoundSize": "60",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "12ga_Sabot",
+  "base": "12gaSlug",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "2000",
+   "DurabilityDamage": "5.0",
+   "HeadDamageMultiplier": "5.0",
+   "WoundSize": "100",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "12ga_MagnumBuck",
+  "base": "12gaBuck",
+  "set": {
+   "ProjectileCount": "12",
+   "PenetrationDistance": "300",
+   "DurabilityDamage": "1.0",
+   "ArmDamageMultiplier": "1.6",
+   "LegDamageMultiplier": "1.6",
+   "WoundSize": "80",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "357_HardCast",
+  "base": "357FMJ",
+  "set": {
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "900",
+   "DurabilityDamage": "2.5",
+   "ArmDamageMultiplier": "1.1",
+   "LegDamageMultiplier": "1.1",
+   "WoundSize": "65",
+   "RicochetChance": "0.0001"
+  }
+ },
+ {
+  "name": "50AE_Juggernaut",
+  "base": "50AEFMJ",
+  "set": {
+   "Damage": "65",
+   "bIgnoresArmour": "true",
+   "PenetrationDistance": "1200",
+   "DurabilityDamage": "4.0",
+   "WoundSize": "95",
+   "RicochetChance": "0.0001"
+  }
+ }
+]

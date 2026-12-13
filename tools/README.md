@@ -26,9 +26,12 @@
     dotnet bin\Release\net10.0\UAssetCli.dll setcell <表.uasset> <行名> <字段> <值> <out.uasset> [usmap]
     dotnet bin\Release\net10.0\UAssetCli.dll delrows <表.uasset> <行名前缀> <out.uasset> [usmap]
     dotnet bin\Release\net10.0\UAssetCli.dll listrows <表.uasset> [usmap]   # 打印 行名 -> Archetype
+    dotnet bin\Release\net10.0\UAssetCli.dll addrows <表.uasset> <规格.json> <out.uasset> [usmap]   # 按规格克隆行并改值
 
 判据：setfloat 回写后 .uasset 与原件逐字节一致、.uexp 只差改值那几个字节（2026-12-13 在三个霰弹枪蓝图上实测）
 fromjson 在 cooked 资产上会空引用崩，暂不可用
+addrows 规格为 `[{"name":"新行名","base":"基准行","set":{"字段":"值"}}]`;bool 写 true/false,整型与 byte 写整数,浮点写小数
+2026-12-13 在 AmmoDataTable 实测:41 行 → 58 行,原行值不变,新行 119 处字段全部落值
 
 ## strings
 

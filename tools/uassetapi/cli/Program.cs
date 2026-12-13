@@ -10,12 +10,14 @@ using UAssetAPI.Unversioned;
 
 if (args.Length > 0 && args[0] == "probe") {
     var asm = typeof(UAsset).Assembly;
-    foreach (var name in new[] { "UAssetAPI.Unversioned.Usmap", "UAssetAPI.UAsset" }) {
+    var names = args.Length > 1 ? new[] { args[1] } : new[] { "UAssetAPI.Unversioned.Usmap", "UAssetAPI.UAsset" };
+    foreach (var name in names) {
         var ty = asm.GetType(name);
         Console.WriteLine("== " + name + " ==");
         if (ty == null) { Console.WriteLine("not found"); continue; }
         foreach (var c in ty.GetConstructors()) Console.WriteLine("ctor: " + c);
-        foreach (var m in ty.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)) Console.WriteLine("static: " + m);
+        foreach (var m in ty.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("method: " + m);
+        foreach (var p in ty.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("prop: " + p.PropertyType.Name + " " + p.Name);
     }
     return 0;
 }
@@ -192,6 +194,45 @@ try {
             Console.WriteLine("row=" + rowName + " field=" + fieldC + " changed=" + changedC + " -> " + outC);
             return 0;
         }
+        case "addrows": {
+            // addrows <in.uasset> <spec.json> <out.uasset> [usmap]
+            if (args.Length < 4) { Console.Error.WriteLine("usage: addrows <in.uasset> <spec.json> <out.uasset> [usmap]"); return 2; }
+            var srcA = args[1];
+            var specPath = args[2];
+            var outA = args[3];
+            UAsset assetA;
+            if (args.Length > 4 && !string.IsNullOrWhiteSpace(args[4]))
+                assetA = new UAsset(srcA, EngineVersion.VER_UE5_3, new Usmap(args[4]), 0);
+            else
+                assetA = new UAsset(srcA, EngineVersion.VER_UE5_3);
+            var specs = JsonConvert.DeserializeObject<List<RowSpec>>(File.ReadAllText(specPath));
+            if (specs == null) { Console.Error.WriteLine("bad spec"); return 1; }
+            int added = 0, fieldsSet = 0;
+            foreach (var ex in assetA.Exports) {
+                if (ex is not DataTableExport dteA || dteA.Table == null || dteA.Table.Data == null) continue;
+                foreach (var sp in specs) {
+                    StructPropertyData? baseRow = null;
+                    foreach (var row in dteA.Table.Data) { if (row.Name.ToString() == sp.Base) { baseRow = row; break; } }
+                    if (baseRow == null) { Console.Error.WriteLine("base row not found: " + sp.Base); return 1; }
+                    var clone = (StructPropertyData)baseRow.Clone();
+                    clone.Name = new FName(assetA, sp.Name, 0);
+                    clone.Value = DeepCopy(baseRow.Value);
+                    if (sp.Set != null) {
+                        foreach (var kv in sp.Set) {
+                            var pd = clone.Value.Find(x => x.Name.ToString() == kv.Key);
+                            if (pd == null) { Console.Error.WriteLine("field not in row " + sp.Name + ": " + kv.Key); return 1; }
+                            fieldsSet += ApplyValue(pd, kv.Value);
+                        }
+                    }
+                    dteA.Table.Data.Add(clone);
+                    added++;
+                }
+            }
+            if (added == 0) { Console.Error.WriteLine("no DataTableExport found"); return 1; }
+            assetA.Write(outA);
+            Console.WriteLine("added=" + added + " fieldWrites=" + fieldsSet + " -> " + outA);
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;
@@ -200,3 +241,26 @@ try {
     Console.Error.WriteLine(ex.GetType().Name + ": " + ex.Message);
     return 1;
 }
+
+
+static List<PropertyData> DeepCopy(List<PropertyData> src) {
+    var dst = new List<PropertyData>();
+    foreach (var p in src) dst.Add(DeepCopyOne(p));
+    return dst;
+}
+static PropertyData DeepCopyOne(PropertyData p) {
+    var c = (PropertyData)p.Clone();
+    if (p is StructPropertyData sp && c is StructPropertyData spc) spc.Value = DeepCopy(sp.Value);
+    return c;
+}
+static int ApplyValue(PropertyData pd, string raw) {
+    if (pd is BoolPropertyData bp) { bp.Value = raw == "true"; return 1; }
+    if (pd is IntPropertyData ip) { ip.Value = int.Parse(raw, CultureInfo.InvariantCulture); return 1; }
+    if (pd is Int64PropertyData i64) { i64.Value = long.Parse(raw, CultureInfo.InvariantCulture); return 1; }
+    if (pd is BytePropertyData byp) { byp.Value = byte.Parse(raw, CultureInfo.InvariantCulture); return 1; }
+    if (pd is FloatPropertyData fp) { fp.Value = float.Parse(raw, CultureInfo.InvariantCulture); return 1; }
+    if (pd is DoublePropertyData dp) { dp.Value = double.Parse(raw, CultureInfo.InvariantCulture); return 1; }
+    return 0;
+}
+class RowSpec { public string Name = ""; public string Base = ""; public Dictionary<string, string>? Set; }
+

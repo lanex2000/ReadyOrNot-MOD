@@ -20,3 +20,4 @@ build/**/*.uexp
 # 成品 mod 包入库(方便直接取用)
 !out/pakchunk1600-RoN_Custom_Clean_P.pak
 !out/pakchunk1600-RoN_Custom_Full_P.pak
+!out/pakchunk1610-AmmoExpansion_P.pak
