@@ -128,12 +128,35 @@ local function stopBleed(pawn, label)
     if n <= 3 or n % 120 == 0 then log("止血 %s: 已停止流血(第%d次)", label, n) end
 end
 
+local injuryCount = {}
+local INJURY_FLAGS = { "bLeftArmInjured", "bRightArmInjured", "bLeftLegInjured", "bRightLegInjured", "bHeadInjured", "bTorsoInjured", "bHasInjury" }
+-- 肢体受伤:清零血量组件/角色上的受伤标记,并把腿伤减速归零
+local function clearInjury(pawn, hcomp, label)
+    local hit = false
+    for _, target in ipairs({ pawn, hcomp }) do
+        if valid(target) then
+            for _, f in ipairs(INJURY_FLAGS) do
+                pcall(function() if target[f] == true then target[f] = false; hit = true end end)
+            end
+            pcall(function() if target.InjuryCount ~= nil and target.InjuryCount > 0 then target.InjuryCount = 0; hit = true end end)
+            pcall(function() if target.SpeedPercentLossPerLegInjury ~= nil and target.SpeedPercentLossPerLegInjury > 0 then target.SpeedPercentLossPerLegInjury = 0; hit = true end end)
+        end
+    end
+    if hit then
+        pcall(function() if pawn.CharacterMovement ~= nil then pawn.CharacterMovement.MaxWalkSpeed = TARGET_WALK end end)
+        injuryCount[label] = (injuryCount[label] or 0) + 1
+        local n = injuryCount[label]
+        if n <= 3 or n % 120 == 0 then log("清伤 %s: 已恢复(第%d次)", label, n) end
+    end
+end
+
 local function heal()
     for key, rec in pairs(tracked) do
         if not valid(rec.pawn) or not valid(rec.comp) then
             tracked[key] = nil
         else
             stopBleed(rec.pawn, rec.label)
+            clearInjury(rec.pawn, rec.comp, rec.label)
             local cur, mx
             local ok = pcall(function() cur = rec.comp.Resource; mx = rec.comp.MaxResource end)
             if ok and type(cur) == "number" and type(mx) == "number" and cur > 0 and cur < mx then
