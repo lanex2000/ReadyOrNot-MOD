@@ -29,6 +29,9 @@
     dotnet bin\Release\net10.0\UAssetCli.dll addrows <表.uasset> <规格.json> <out.uasset> [usmap]   # 按规格克隆行并改值
     dotnet bin\Release\net10.0\UAssetCli.dll addname <资产.uasset> <CDO导出名> <数组属性> <值1[,值2]> <out.uasset> [usmap]   # 向数组属性追加名字
     dotnet bin\Release\net10.0\UAssetCli.dll mulprops <资产.uasset> <CDO导出名> <系数.json> <out.uasset> [usmap]   # 按字段名乘系数
+    dotnet bin\Release\net10.0\UAssetCli.dll setrowtext <表.uasset> <行名> <字段> <值> <out.uasset> [usmap] [civ]   # 改文本单元格
+    dotnet bin\Release\net10.0\UAssetCli.dll setrowfields <表.uasset> <规格.json> <out.uasset> [usmap]   # 一次改多行多字段
+    dotnet bin\Release\net10.0\UAssetCli.dll addstrtable <本地化.uasset> <键值.json> <out.uasset> [usmap]   # 往 StringTable 加键
 
 判据：setfloat 回写后 .uasset 与原件逐字节一致、.uexp 只差改值那几个字节（2026-12-13 在三个霰弹枪蓝图上实测）
 fromjson 在 cooked 资产上会空引用崩，暂不可用

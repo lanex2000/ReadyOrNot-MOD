@@ -6,6 +6,7 @@ using UAssetAPI.PropertyTypes.Objects;
 using UAssetAPI.PropertyTypes.Structs;
 using UAssetAPI.UnrealTypes;
 using UAssetAPI.Unversioned;
+using System.Text;
 
 
 if (args.Length > 0 && args[0] == "probe") {
@@ -17,8 +18,9 @@ if (args.Length > 0 && args[0] == "probe") {
         if (ty == null) { Console.WriteLine("not found"); continue; }
         foreach (var c in ty.GetConstructors()) Console.WriteLine("ctor: " + c);
         foreach (var m in ty.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("method: " + m);
-        foreach (var p in ty.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("prop: " + p.PropertyType.Name + " " + p.Name);
-        foreach (var f in ty.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)) Console.WriteLine("field: " + f.FieldType.Name + " " + f.Name);
+        foreach (var p in ty.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)) Console.WriteLine("prop: " + p.PropertyType.FullName + " " + p.Name + " (" + p.DeclaringType.Name + ")");
+        foreach (var f in ty.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)) Console.WriteLine("field: " + f.FieldType.FullName + " " + f.Name + " (" + f.DeclaringType.Name + ")");
+        Console.WriteLine("alltypes: " + string.Join(" | ", asm.GetTypes().Where(t => t.Name.Contains("StringTable")).Select(t => t.FullName)));
     }
     return 0;
 }
@@ -302,6 +304,94 @@ try {
             Console.WriteLine("export=" + targetM.ObjectName + " changed=" + changedM + " -> " + outM);
             return 0;
         }
+        case "setrowtext": {
+            // setrowtext <in.uasset> <row> <field> <value> <out.uasset> [usmap] [civ]
+            if (args.Length < 6) { Console.Error.WriteLine("usage: setrowtext <in> <row> <field> <value> <out> [usmap] [civ]"); return 2; }
+            var srcT = args[1]; var rowT = args[2]; var fldT = args[3]; var valT = args[4]; var outT = args[5];
+            string? usmapT = args.Length > 6 && !string.IsNullOrWhiteSpace(args[6]) ? args[6] : null;
+            string? civT = args.Length > 7 ? args[7] : null;
+            UAsset assetT = usmapT != null ? new UAsset(srcT, EngineVersion.VER_UE5_3, new Usmap(usmapT), 0) : new UAsset(srcT, EngineVersion.VER_UE5_3);
+            int chT = 0; bool seenT = false;
+            foreach (var ex in assetT.Exports) {
+                if (ex is not DataTableExport dteT || dteT.Table == null || dteT.Table.Data == null) continue;
+                foreach (var row in dteT.Table.Data) {
+                    if (row.Name.ToString() != rowT) continue;
+                    seenT = true;
+                    foreach (var pd in row.Value) {
+                        if (pd.Name.ToString() != fldT || pd is not TextPropertyData tp) continue;
+                        tp.Value = new FString(valT, Encoding.UTF8);
+                        if (civT != null) tp.CultureInvariantString = new FString(civT, Encoding.UTF8);
+                        if (args.Length > 8 && args[8] == "literal") { tp.HistoryType = TextHistoryType.Base; }
+                        chT++;
+                    }
+                }
+            }
+            if (!seenT) { Console.Error.WriteLine("row not found: " + rowT); return 1; }
+            if (chT == 0) { Console.Error.WriteLine("text field not found: " + fldT); return 1; }
+            assetT.Write(outT);
+            Console.WriteLine("row=" + rowT + " field=" + fldT + " changed=" + chT + " -> " + outT);
+            return 0;
+        }
+        case "addstrtable": {
+            // addstrtable <in.uasset> <entries.json> <out.uasset> [usmap]
+            if (args.Length < 4) { Console.Error.WriteLine("usage: addstrtable <in> <entries.json> <out> [usmap]"); return 2; }
+            var srcS = args[1]; var specS = args[2]; var outS = args[3];
+            string? usmapS = args.Length > 4 && !string.IsNullOrWhiteSpace(args[4]) ? args[4] : null;
+            UAsset assetS = usmapS != null ? new UAsset(srcS, EngineVersion.VER_UE5_3, new Usmap(usmapS), 0) : new UAsset(srcS, EngineVersion.VER_UE5_3);
+            var entries = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(specS));
+            if (entries == null) { Console.Error.WriteLine("bad spec"); return 1; }
+            int nS = 0;
+            foreach (var ex in assetS.Exports) {
+                if (ex is not StringTableExport ste || ste.Table == null) continue;
+                var mapType = ste.Table.GetType();
+                var idx = mapType.GetProperty("Item", new[] { typeof(FString) });
+                var addM = mapType.GetMethod("Add", new[] { typeof(FString), typeof(FString) });
+                Console.WriteLine("mapType=" + mapType.FullName + " indexer=" + (idx != null) + " add=" + (addM != null));
+                foreach (var kv in entries) {
+                    var kF = new FString(kv.Key, Encoding.UTF8);
+                    var vF = new FString(kv.Value, Encoding.UTF8);
+                    if (addM != null) addM.Invoke(ste.Table, new object[] { kF, vF });
+                    else if (idx != null) idx.SetValue(ste.Table, vF, new object[] { kF });
+                    else { Console.Error.WriteLine("no way to add"); return 1; }
+                    nS++;
+                }
+            }
+            if (nS == 0) { Console.Error.WriteLine("no StringTableExport found"); return 1; }
+            assetS.Write(outS);
+            Console.WriteLine("added=" + nS + " -> " + outS);
+            return 0;
+        }
+        case "setrowfields": {
+            // setrowfields <in.uasset> <spec.json> <out.uasset> [usmap]
+            if (args.Length < 4) { Console.Error.WriteLine("usage: setrowfields <in> <spec.json> <out> [usmap]"); return 2; }
+            var srcF = args[1]; var specF = args[2]; var outF = args[3];
+            string? usmapF = args.Length > 4 && !string.IsNullOrWhiteSpace(args[4]) ? args[4] : null;
+            UAsset assetF = usmapF != null ? new UAsset(srcF, EngineVersion.VER_UE5_3, new Usmap(usmapF), 0) : new UAsset(srcF, EngineVersion.VER_UE5_3);
+            var specObj = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, RowFieldSpec>>>(File.ReadAllText(specF));
+            if (specObj == null) { Console.Error.WriteLine("bad spec"); return 1; }
+            int changedF = 0; var missed = new List<string>();
+            foreach (var ex in assetF.Exports) {
+                if (ex is not DataTableExport dteF || dteF.Table == null || dteF.Table.Data == null) continue;
+                foreach (var row in dteF.Table.Data) {
+                    var rn = row.Name.ToString();
+                    if (!specObj.ContainsKey(rn)) continue;
+                    foreach (var kv in specObj[rn]) {
+                        PropertyData? hit = null;
+                        foreach (var pd in row.Value) if (pd.Name.ToString() == kv.Key) { hit = pd; break; }
+                        if (hit is not TextPropertyData tp) { missed.Add(rn + "." + kv.Key); continue; }
+                        tp.Value = new FString(kv.Value.Value ?? "", Encoding.UTF8);
+                        if (kv.Value.Civ != null) tp.CultureInvariantString = new FString(kv.Value.Civ, Encoding.UTF8);
+                        if (kv.Value.Literal) tp.HistoryType = TextHistoryType.Base;
+                        changedF++;
+                    }
+                }
+            }
+            if (missed.Count > 0) Console.Error.WriteLine("missed: " + string.Join(",", missed));
+            if (changedF == 0) { Console.Error.WriteLine("nothing changed"); return 1; }
+            assetF.Write(outF);
+            Console.WriteLine("changed=" + changedF + " -> " + outF);
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;
@@ -332,4 +422,6 @@ static int ApplyValue(PropertyData pd, string raw) {
     return 0;
 }
 class RowSpec { public string Name = ""; public string Base = ""; public Dictionary<string, string>? Set; }
+class RowFieldSpec { public string? Value; public string? Civ; public bool Literal; }
+
 

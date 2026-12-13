@@ -7,7 +7,8 @@
 
 - `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(58 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(132 项,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- `Content/Localization/Game/en/loc_ItemDescriptions.uasset` / `.uexp`:新增 17 条中文名称与介绍
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(134 项,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -47,6 +48,12 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 | 50AE_Juggernaut | 50AEFMJ | 伤害 65,无视护甲,穿透 1200 |
 
 全部新行 `RicochetChance = 0.0001`(避开 float 写 0 的异常)
+
+## 名称与介绍
+
+- 每行 `AmmoVariety` 用独立 GUID(`5A1000NN…`)并带标签(M995/Mk262/SABOT 等),配装台标题显示 `<口径> <标签>`
+- `AmmoDescription` 指向新增本地化键(键名即行名),文案在 `Content/Localization/Game/en/loc_ItemDescriptions`,17 条中文
+- 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)→ `addstrtable`(loc-entries.json)
 
 ## 已知与未验
 
