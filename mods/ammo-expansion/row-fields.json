@@ -194,7 +194,8 @@
    "civ": "FMJ"
   },
   "AmmoCaliber": {
-   "value": "6.5x48mm"
+   "value": "6.5x48mm",
+   "civ": "6.5x48mm"
   }
  },
  "6.5x48JHP": {
@@ -202,19 +203,25 @@
    "civ": "JHP"
   },
   "AmmoCaliber": {
-   "value": "6.5x48mm"
+   "value": "6.5x48mm",
+   "civ": "6.5x48mm"
   }
  },
  "556x45_M995": {
   "AmmoVariety": {
+   "value": "5A100000000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "556x45_Mk262": {
   "AmmoVariety": {
+   "value": "5A100001000000000000000000000000",
    "civ": "OTM"
   },
   "AmmoDescription": {
@@ -223,78 +230,119 @@
  },
  "300AAC_AP": {
   "AmmoVariety": {
+   "value": "5A100002000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "545x39_7N39": {
   "AmmoVariety": {
+   "value": "5A100003000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "6.5x48_AP": {
   "AmmoVariety": {
+   "value": "5A100004000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
+  },
+  "AmmoCaliber": {
+   "value": "6.5x48mm",
+   "civ": "6.5x48mm"
   }
  },
  "762x39_BP": {
   "AmmoVariety": {
+   "value": "5A100005000000000000000000000000",
    "civ": "BP"
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "762x51_M993": {
   "AmmoVariety": {
+   "value": "5A100006000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.MidCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "4.6x30_DM11": {
   "AmmoVariety": {
+   "value": "5A100007000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "57x28_SS190": {
   "AmmoVariety": {
+   "value": "5A100008000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "9x19_7N31": {
   "AmmoVariety": {
+   "value": "5A100009000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "10x25_Underwood": {
   "AmmoVariety": {
+   "value": "5A10000A000000000000000000000000",
    "civ": "HC"
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "45ACP_RIP": {
   "AmmoVariety": {
+   "value": "5A10000B000000000000000000000000",
    "civ": "RIP"
   },
   "AmmoDescription": {
@@ -303,22 +351,31 @@
  },
  "12ga_Flechette": {
   "AmmoVariety": {
+   "value": "5A10000C000000000000000000000000",
    "civ": "FLE"
   },
   "AmmoDescription": {
    "value": "ammo.Buckshot"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "12ga_Sabot": {
   "AmmoVariety": {
+   "value": "5A10000D000000000000000000000000",
    "civ": "SABOT"
   },
   "AmmoDescription": {
    "value": "ammo.Slug"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "12ga_MagnumBuck": {
   "AmmoVariety": {
+   "value": "5A10000E000000000000000000000000",
    "civ": "MAG"
   },
   "AmmoDescription": {
@@ -327,18 +384,26 @@
  },
  "357_HardCast": {
   "AmmoVariety": {
+   "value": "5A10000F000000000000000000000000",
    "civ": "HC"
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  },
  "50AE_Juggernaut": {
   "AmmoVariety": {
+   "value": "5A100010000000000000000000000000",
    "civ": "AP"
   },
   "AmmoDescription": {
    "value": "ammo.SmallCaliber.FMJ"
+  },
+  "ArmouredHitsChance": {
+   "value": "1.0"
   }
  }
 }

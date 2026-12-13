@@ -92,24 +92,34 @@ local function stopBleed(pawn, label)
 end
 
 local injuryCount = {}
-local INJURY_FLAGS = { "bLeftArmInjured", "bRightArmInjured", "bLeftLegInjured", "bRightLegInjured", "bHeadInjured", "bTorsoInjured", "bHasInjury" }
--- 肢体受伤:清零血量组件/角色上的受伤标记,并把腿伤减速归零
+-- 肢体结构 LimbHealthData 的真实字段(Mappings.usmap 查出):Health/MaxHealth/OriginalMaxHealth/Tickets/MaxTickets
+local LIMBS = { "Head", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
 local function clearInjury(pawn, hcomp, label)
     local hit = false
-    for _, target in ipairs({ pawn, hcomp }) do
-        if valid(target) then
-            for _, f in ipairs(INJURY_FLAGS) do
-                pcall(function() if target[f] == true then target[f] = false; hit = true end end)
+    local ch
+    pcall(function() ch = pawn.CharacterHealth end)
+    if not valid(ch) then return end
+    for _, ln in ipairs(LIMBS) do
+        pcall(function()
+            local limb = ch[ln]
+            if limb == nil then return end
+            local mx = limb.MaxHealth
+            if type(mx) ~= "number" or mx <= 0 then mx = limb.OriginalMaxHealth end
+            if type(mx) == "number" and mx > 0 and (type(limb.Health) ~= "number" or limb.Health < mx) then
+                limb.Health = mx
+                hit = true
             end
-            pcall(function() if target.InjuryCount ~= nil and target.InjuryCount > 0 then target.InjuryCount = 0; hit = true end end)
-            pcall(function() if target.SpeedPercentLossPerLegInjury ~= nil and target.SpeedPercentLossPerLegInjury > 0 then target.SpeedPercentLossPerLegInjury = 0; hit = true end end)
-        end
+            if type(limb.Tickets) == "number" and type(limb.MaxTickets) == "number" and limb.Tickets < limb.MaxTickets then
+                limb.Tickets = limb.MaxTickets
+                hit = true
+            end
+        end)
     end
     if hit then
         pcall(function() if pawn.CharacterMovement ~= nil then pawn.CharacterMovement.MaxWalkSpeed = TARGET_WALK end end)
         injuryCount[label] = (injuryCount[label] or 0) + 1
         local n = injuryCount[label]
-        if n <= 3 or n % 120 == 0 then log("清伤 %s: 已恢复(第%d次)", label, n) end
+        if n <= 3 or n % 120 == 0 then log("清伤 %s: 肢体血量已拉满(第%d次)", label, n) end
     end
 end
 
@@ -149,7 +159,10 @@ local function trackSwat()
     end
 end
 
+local shieldDone = false
+
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, NewPawn)
+    shieldDone = false
     local pc = self:get()
     ExecuteWithDelay(2000, function()
         if not valid(pc) then return end
@@ -160,7 +173,6 @@ RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, New
 end)
 
 
-local shieldDone = false
 local function tuneShield()
     if shieldDone then return end
     local cls

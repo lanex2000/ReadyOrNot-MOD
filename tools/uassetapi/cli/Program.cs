@@ -384,7 +384,7 @@ try {
                             continue;
                         }
                         var tp = (TextPropertyData)hit;
-                        tp.Value = new FString(kv.Value.Value ?? "", Encoding.UTF8);
+                        if (kv.Value.Value != null) tp.Value = new FString(kv.Value.Value, Encoding.UTF8);
                         if (kv.Value.Civ != null) tp.CultureInvariantString = new FString(kv.Value.Civ, Encoding.UTF8);
                         if (kv.Value.Literal) tp.HistoryType = TextHistoryType.Base;
                         if (kv.Value.History == "None") { tp.HistoryType = TextHistoryType.None; tp.Value = new FString("", Encoding.UTF8); tp.Namespace = new FString("", Encoding.UTF8); tp.TableId = new FName(assetF, 0, 0); }
@@ -444,6 +444,46 @@ try {
             if (hitX == 0) { Console.Error.WriteLine("sub field not found: " + subX); return 1; }
             assetX.Write(outX);
             Console.WriteLine("export=" + tgtX.ObjectName + " " + stX + "." + subX + "=" + valX + " -> " + outX);
+            return 0;
+        }
+        case "usmapquery": {
+            // usmapquery <big.usmap> <nameSubstring>
+            if (args.Length < 3) { Console.Error.WriteLine("usage: usmapquery <usmap> <nameSubstring>"); return 2; }
+            var uq = new Usmap(args[1]);
+            var sub = args[2];
+            foreach (var f in typeof(Usmap).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)) {
+                if (!f.FieldType.IsGenericType) continue;
+                var ga = f.FieldType.GetGenericArguments();
+                if (ga[0] != typeof(string)) continue;
+                if (f.GetValue(uq) is not System.Collections.IDictionary dq) continue;
+                foreach (System.Collections.DictionaryEntry de in dq) {
+                    var key = de.Key as string ?? "";
+                    if (!key.Contains(sub)) continue;
+                    Console.WriteLine("== " + key);
+                    var sv = de.Value;
+                    if (sv == null) continue;
+                    object? propsObj = null;
+                    var pp = sv.GetType().GetProperty("Properties");
+                    if (pp != null) propsObj = pp.GetValue(sv);
+                    if (propsObj == null) {
+                        var pf = sv.GetType().GetField("properties", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                        if (pf != null) propsObj = pf.GetValue(sv);
+                    }
+                    var superF = sv.GetType().GetField("SuperType");
+                    if (superF != null) Console.WriteLine("   super: " + superF.GetValue(sv));
+                    if (propsObj is System.Collections.IEnumerable pe2) {
+                        foreach (var pv in pe2) {
+                            var nf = pv!.GetType().GetProperty("Value");
+                            var val = nf != null ? nf.GetValue(pv) : pv;
+                            var nm = val!.GetType().GetField("Name");
+                            var pname = nm != null ? nm.GetValue(val) : "?";
+                            var pdataF = val.GetType().GetField("PropertyData");
+                            var pdata = pdataF != null ? pdataF.GetValue(val) : null;
+                            Console.WriteLine("   " + pname + " : " + (pdata != null ? pdata.GetType().Name : "?"));
+                        }
+                    }
+                }
+            }
             return 0;
         }
         default:
