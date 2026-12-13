@@ -422,6 +422,30 @@ try {
             Console.WriteLine("export=" + targetR.ObjectName + " prop=" + propR + " replaced=" + valsR.Length + " -> " + outR);
             return 0;
         }
+        case "setstructtext": {
+            // setstructtext <in.uasset> <cdoExport> <structProp> <subField> <value> <out> [usmap]
+            if (args.Length < 7) { Console.Error.WriteLine("usage: setstructtext <in> <cdoExport> <structProp> <subField> <value> <out> [usmap]"); return 2; }
+            var srcX = args[1]; var expX = args[2]; var stX = args[3]; var subX = args[4]; var valX = args[5]; var outX = args[6];
+            string? usmapX = args.Length > 7 && !string.IsNullOrWhiteSpace(args[7]) ? args[7] : null;
+            UAsset assetX = usmapX != null ? new UAsset(srcX, EngineVersion.VER_UE5_3, new Usmap(usmapX), 0) : new UAsset(srcX, EngineVersion.VER_UE5_3);
+            NormalExport? tgtX = null;
+            foreach (var ex in assetX.Exports) { if (ex is NormalExport ne && ne.ObjectName.ToString().Contains(expX)) { tgtX = ne; break; } }
+            if (tgtX == null) { Console.Error.WriteLine("export not found: " + expX); return 1; }
+            StructPropertyData? spX = null;
+            foreach (var pd in tgtX.Data) { if (pd.Name.ToString() == stX && pd is StructPropertyData s) { spX = s; break; } }
+            if (spX == null) { Console.Error.WriteLine("struct prop not found: " + stX); return 1; }
+            int hitX = 0;
+            foreach (var c in spX.Value) {
+                if (c.Name.ToString() != subX || c is not TextPropertyData tpX) continue;
+                tpX.Value = new FString(valX, Encoding.UTF8);
+                tpX.CultureInvariantString = new FString(valX, Encoding.UTF8);
+                hitX++;
+            }
+            if (hitX == 0) { Console.Error.WriteLine("sub field not found: " + subX); return 1; }
+            assetX.Write(outX);
+            Console.WriteLine("export=" + tgtX.ObjectName + " " + stX + "." + subX + "=" + valX + " -> " + outX);
+            return 0;
+        }
         default:
             Console.Error.WriteLine("unknown command: " + args[0]);
             return 2;

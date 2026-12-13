@@ -61,6 +61,20 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 - 自定义介绍文案三条路都不通:① 写回 `loc_ItemDescriptions` 会让游戏异步加载时报 Corrupt data(实测崩);② 把 `AmmoDescription` 改成 `TextHistoryType.None` 内联文本,写回后资产直接退化成 RawExport(实测);③ `RoNCustomAmmoNamer` 纯 Lua 改显示名,但 UE4SS 3.0.1 不支持向 FText 写入(`push_textproperty ... not supported`)
 - 重打顺序:`addrows`(ammo-rows.json)→ `setrowfields`(row-fields.json)
 
+## 文本校准(2026-12-13)
+
+按 72 把玩家武器逐把核对「弹药行 vs 枪口径」,又抓出 4 把枪的 `CurrentAmmoType.AmmoCaliber` 文本写错,已修:
+
+| 枪 | 原文本 | 改为 |
+| --- | --- | --- |
+| BP_Primary_GA12_SBS | 5.56x45 | 12 Gauge |
+| BP_Primary_MK17 | 5.56x45 | 7.62x51mm |
+| Primary_MP17 | 4.6x30FMJ | 9x19mm |
+| Primary_RTWC | 5.56x45 | 6.5x48mm |
+
+- 表内 `6.5x48FMJ/JHP` 两行口径原文带弹种后缀,改为 `6.5x48mm`
+- 工具:`setstructtext <资产> <CDO> <结构属性> <子字段> <值> <out> [usmap]`
+
 ## 口径对齐(2026-12-13 补)
 
 原版有 6 把枪的 `AmmunitionTypes` 与自身 `CurrentAmmoType` 口径对不上,已按 CDO 口径重挂:
