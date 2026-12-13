@@ -7,14 +7,14 @@
 
 - `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(58 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
-- 打包产物:`out/pakchunk1610-AmmoExpansion_P.pak`(2 个文件,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(132 项,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
 ```
 mkdir stage\ReadyOrNot\Content\Blueprints\DataTables
 copy mods\ammo-expansion\Content\Blueprints\DataTables\AmmoDataTable.* stage\ReadyOrNot\Content\Blueprints\DataTables\
-tools\repak.exe pack stage out\pakchunk1610-AmmoExpansion_P.pak --version V11 --compression Oodle
+tools\repak.exe pack stage out\pakchunk1610-Mod_AmmoExpansion_P.pak --version V11 --compression Oodle
 ```
 
 从原版表重做(需要 `Binaries\Win64\Mappings.usmap`):

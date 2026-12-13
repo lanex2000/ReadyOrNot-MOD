@@ -32,7 +32,7 @@ pak 内部路径必须带 `ReadyOrNot/`,所以打包前在临时目录套一层:
 ```
 mkdir stage\ReadyOrNot
 把 mods\v1.6-clean\ 下所有内容拷进 stage\ReadyOrNot\
-tools\repak.exe pack stage out\pakchunk1600-RoN_Custom_P.pak --version V11 --compression Oodle
+tools\repak.exe pack stage out\pakchunk1600-Mod_RoN_Custom_P.pak --version V11 --compression Oodle
 ```
 
 ## 安装

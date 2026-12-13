@@ -51,14 +51,16 @@ tools\repak.exe pack <目录> out\<名>.pak --version V11
 ## 已产出的包
 
 - 公共底子(v1.5 起)：安全版 + SWAT 数值 + 禁炸弹 + 投掷物/材质/头盔 + 移速与后坐力 + 三把霰弹枪弹匣 12 发 + 持刀嫌犯归零 + 嫌犯自杀关闭；嫌犯上限 99/下限 50；版本沿革见 mods\README.md
-- out\pakchunk1600-RoN_Custom_Clean_P.pak：v1.6-clean，平民与陷阱全 0(只打枪不救人)，源在 mods\v1.6-clean，已装进游戏 Content\Paks\mods\
-- out\pakchunk1600-RoN_Custom_Full_P.pak：v1.6-full，平民 25/15、陷阱 20/20(满档)，源在 mods\v1.6-full，放 out 备用
+- 命名统一 `pakchunk<块号>-Mod_<名字>_P.pak`
+- out\pakchunk1600-Mod_RoN_Custom_Clean_P.pak：v1.6-clean，平民与陷阱全 0(只打枪不救人)，源在 mods\v1.6-clean，已装进游戏 Content\Paks\mods\
+- out\pakchunk1600-Mod_RoN_Custom_Full_P.pak：v1.6-full，平民 25/15、陷阱 20/20(满档)，源在 mods\v1.6-full，放 out 备用
+- out\pakchunk1610-Mod_AmmoExpansion_P.pak：弹药扩展(17 行特供弹 + 65 把玩家武器挂新弹种 + 后坐力静态烤制)，源在 mods\ammo-expansion，块号 1610
 - 换版：把 `out` 里对应的 pak 复制进 `mods`、覆盖同名文件即可(停用件别放 mods 目录——实测游戏启动会清掉非 `.pak` 文件，`.offpak` 两次消失)
 - 注意：Content 根目录另有 pakchunk1000-Mods_300HP_P.pak 与 pakchunk1500-RoN_HP400_P.pak 也改同一资产，1600 优先，其余会被盖住
 
 ## 安装与卸载
 
-- 装：把 `out\pakchunk1600-RoN_Custom_Clean_P.pak`(或 `_Full_`)复制到 `ReadyOrNot\Content\Paks\mods\`
+- 装：把 `out\pakchunk1600-Mod_RoN_Custom_Clean_P.pak`(或 `_Full_`)复制到 `ReadyOrNot\Content\Paks\mods\`
 - 先清 `Content\Paks\mods\` 里的同名旧包，否则游戏会加载旧包(2026-12-12 实测踩过)
 - 卸：删除该 pak 即可；Lua 源码在 `mods\RoNCombatTweaks\main.lua`，当前启用(`mods.txt` 里 `RoNCombatTweaks : 1`)，游戏内副本与仓库逐行一致
 
