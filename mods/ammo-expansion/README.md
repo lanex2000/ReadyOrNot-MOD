@@ -8,8 +8,8 @@
 - `Content/Blueprints/DataTables/AmmoDataTable.uasset` / `.uexp`:改过的整表(58 行)
 - `ammo-rows.json`:加行规格(行名/基准行/字段值),`UAssetCli addrows` 读它
 - `row-fields.json`:`AmmoVariety` 标签规格,`UAssetCli setrowfields` 读它
-- `Content/`、`Plugins/`:72 把被改武器的成品资产(66 把主包,含 `MK18_Blue` + 6 把 DLC),直接当打包源
-- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(146 项,约 520KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
+- `Content/`、`Plugins/`:74 把被改武器的成品资产(66 把主包,含 `MK18_Blue` + 8 把 DLC),直接当打包源
+- 打包产物:`out/pakchunk1610-Mod_AmmoExpansion_P.pak`(150 项,约 530KB,V11/Oodle),装到 `ReadyOrNot/Content/Paks/mods/`
 
 ## 重打
 
@@ -20,7 +20,7 @@ xcopy mods\ammo-expansion\Plugins stage\ReadyOrNot\Plugins /E /I /Y
 tools\repak.exe pack stage out\pakchunk1610-Mod_AmmoExpansion_P.pak --version V11 --compression Oodle
 ```
 
-资产已在仓里,别再只拷 `AmmoDataTable`:那样会把 146 项的包覆盖成 2 项
+资产已在仓里,别再只拷 `AmmoDataTable`:那样会把 150 项的包覆盖成 2 项
 
 从原版表重做(需要 `Binaries\Win64\Mappings.usmap`):
 
@@ -113,16 +113,18 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll addrows work\ammo\R
 
 - 可选弹种写在武器蓝图 CDO 的 `AmmunitionTypes` 数组里,新行必须挂进该数组才会出现在配装台
 - 工具:`addname <武器.uasset> <CDO导出名> AmmunitionTypes <新行名> <out> [usmap]`
-- 已处理 72 把:主包 66 把(`WeaponsRevised/` + `MK18_Blue`)+ DLC 6 把
-- DLC 已补:`BP_Primary_Mossberg590Mv2`、`_FDE`、`BP_Primary_GA12_SBS`(这三把从 `mods/v1.6-clean` 的 12 发底板改,避免 1610 顶掉 1600 的弹容)、`BP_Secondary_G18C`、`Primary_RTWC`(6.5x48)、`Primary_KRISSVector`
+- 已处理 74 把:主包 66 把(`WeaponsRevised/` + `MK18_Blue`)+ DLC 8 把
+- DLC 已补:`BP_Primary_Mossberg590Mv2`、`_FDE`、`BP_Primary_GA12_SBS`(这三把从 `mods/v1.6-clean` 的 12 发底板改,避免 1610 顶掉 1600 的弹容)、`BP_Secondary_G18C`、`Primary_RTWC`(6.5x48)、`Primary_KRISSVector`、`BP_Secondary_LARGrizzly` / `_Chrome`(即目录里的 MK-V / MK-V HC,.50 AE)
+- `BP_Secondary_LARGrizzly` 与 `_Chrome` 原 CDO 口径文本写错成 `.45 ACP`,已按弹种改成 `.50 Action Express`,并挂上 `50AE_Juggernaut`
 - DLC 跳过:`BP_Primary_GA12_SBSLL`(豆袋)、`Primary_W870LL_FlashThunder`(闪光弹)
-- 跳过 7 把:`G19_Blue`(单弹种变体)、`P250`(9x17 不在扩展范围)、`VKS`、`VKS_V2`、`TCR`、`Pepperball_MLO`(辣椒球)、`W870LL`(训练豆袋)
-- 预留行:`545x39_7N39`(玩家枪池无 5.45 枪)、`50AE_Juggernaut`(本地无 .50 AE 玩家枪蓝图),留表无害
+- 跳过:`G19_Blue`(单弹种变体)、`P250`(9x17 不在扩展范围)、`VKS`、`VKS_V2`、`TCR`、`Pepperball_MLO`(辣椒球)、`W870LL`(训练豆袋)、`BP_Secondary_TRP`(辣椒球)、`Primary_TAC700`(辣椒球)、`Primary_S590_Beanbag_V2`(豆袋)、`Secondary_Taser_V2`(电击)
+- 预留行:`545x39_7N39`(玩家枪池无 5.45 枪),留表无害
+- `50AE_Juggernaut` 已挂 `BP_Secondary_LARGrizzly` 与 `_Chrome`
 - 只动玩家武器,嫌犯武器不在本包
 
 ## 后坐力(同一包)
 
 - 旧做法是 Lua 运行时按字段名乘系数,部分字段名在武器类上不存在(如 `RecoilMultiplierYaw`),属于空打
-- 改成 201 的做法:用 `mulprops` 把同一条系数表静态烤进这 72 把武器的 CDO,数值表不变
+- 改成 201 的做法:用 `mulprops` 把同一条系数表静态烤进这 74 把武器的 CDO,数值表不变
 - 命中字段:`RecoilFireStrength`、`RecoilFireStrengthFirst`、`RecoilAngleStrength`、`RecoilRandomness`、`FirstShotRecoil`、`ADSRecoilMultiplier`、`RecoilFireADSModifier`、`RecoilMultiplierPitch`、`FirstShotSpread`、`ADSSpreadMultiplier`、`VelocitySpreadMultiplier`
 - Lua 里的运行时乘法已删,避免二次相乘
