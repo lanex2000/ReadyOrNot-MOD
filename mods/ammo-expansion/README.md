@@ -158,7 +158,7 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 - 命名注意:`BP_Pis_Secondary_S2011` 文件名是 `BP_Pis_` 前缀,按 `Primary_/Secondary_` 扫会漏,以后扫武器要把 `BP_Pis_`/`BP_Rif_`/`BP_SMG_`/`BP_WP_` 一并算上
 - `BP_Secondary_LARGrizzly` 与 `_Chrome` 原 CDO 口径文本写错成 `.45 ACP`,已按弹种改成 `.50 Action Express`,并挂上 `50AE_Juggernaut`
 - DLC 跳过:`BP_Primary_GA12_SBSLL`(豆袋)、`Primary_W870LL_FlashThunder`(闪光弹)
-- 跳过:`G19_Blue`(单弹种变体)、`P250`(9x17 不在扩展范围)、`VKS`、`VKS_V2`、`TCR`、`Pepperball_MLO`(辣椒球)、`W870LL`(训练豆袋)、`BP_Secondary_TRP`(辣椒球)、`Primary_TAC700`(辣椒球)、`Primary_S590_Beanbag_V2`(豆袋)、`Secondary_Taser_V2`(电击)
+- 跳过:`G19_Blue`(单弹种变体)、`VKS`、`VKS_V2`、`TCR`、`Pepperball_MLO`(辣椒球)、`W870LL`(训练豆袋)、`BP_Secondary_TRP`(辣椒球)、`Primary_TAC700`(辣椒球)、`Primary_S590_Beanbag_V2`(豆袋)、`Secondary_Taser_V2`(电击)
 - 预留行:`545x39_7N39`(玩家枪池无 5.45 枪),留表无害
 - `50AE_Juggernaut` 已挂 `BP_Secondary_LARGrizzly` 与 `_Chrome`
 - 只动玩家武器,嫌犯武器不在本包

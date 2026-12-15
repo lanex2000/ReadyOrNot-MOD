@@ -1,4 +1,4 @@
--- RoNCombatTweaks v7 仅核心(无UI) 2026-12-13
+-- RoNCombatTweaks v14 仅核心+纸娃娃同步 2026-12-15
 local TAG = "[RoNTweak]"
 local function log(fmt, ...) print(TAG .. " " .. string.format(fmt, ...) .. "\n") end
 local function valid(o) return o ~= nil and o:IsValid() end
@@ -107,9 +107,12 @@ end
 -- 受伤标记在 ReadyOrNotPlayerState 上(usmap 实证):bHeadInjured/bTorsoInjured/b{Left,Right}{Arm,Leg}Injured
 local INJURY_FLAGS = { "bHeadInjured", "bTorsoInjured", "bLeftArmInjured", "bRightArmInjured", "bLeftLegInjured", "bRightLegInjured" }
 local function clearInjury(pawn, hcomp, label)
+    local isPlayer = (label == "玩家")
     local ch = getHealthComp(pawn, hcomp)
-    local ps
-    pcall(function() ps = pawn.PlayerState end)
+    local ps = nil
+    if isPlayer then
+        pcall(function() ps = pawn.PlayerState end)
+    end
     if not valid(ch) and not valid(ps) then
         local n0 = (injuryCount[label] or 0) + 1
         injuryCount[label] = n0
@@ -127,7 +130,7 @@ local function clearInjury(pawn, hcomp, label)
         log("能力自测 %s: ResetAllLimbHealth=%s ResetAllLimbTickets=%s PlayerState=%s", label, tostring(ok1), tostring(ok2), tostring(valid(ps)))
     end
     local marks = {}
-    if valid(ps) then
+    if isPlayer and valid(ps) then
         for _, f in ipairs(INJURY_FLAGS) do
             local v = nil
             pcall(function() v = ps[f] end)
@@ -162,7 +165,7 @@ local function clearInjury(pawn, hcomp, label)
     end)
     if #marks == 0 and wounded == 0 and speedLoss == 0 then return end
     local cleared = {}
-    if valid(ps) then
+    if isPlayer and valid(ps) then
         for _, f in ipairs(marks) do
             pcall(function() ps[f] = false; cleared[#cleared + 1] = f end)
         end
@@ -170,8 +173,6 @@ local function clearInjury(pawn, hcomp, label)
     if valid(ch) then
         pcall(function() ch:ResetAllLimbHealth(); cleared[#cleared + 1] = "limbHealth" end)
         pcall(function() ch:ResetAllLimbTickets(); cleared[#cleared + 1] = "limbTickets" end)
-        pcall(function() ch:UpdatePreviousLimbHealth(); cleared[#cleared + 1] = "prevLimb" end)
-        pcall(function() ch:UpdateHealthBP(); cleared[#cleared + 1] = "uiRefresh" end)
     end
     -- HealthStatus 枚举(纸娃娃颜色很可能读它):非 0 就复位成 0
     if valid(ch) then
@@ -182,17 +183,19 @@ local function clearInjury(pawn, hcomp, label)
         end
         cleared[#cleared + 1] = "status=" .. tostring(st)
     end
-    -- 控件侧刷新:纸娃娃是 W_DamagePaperdoll,颜色由 UpdateHealthBP/Apply Damage State 驱动
+    -- 控件侧刷新:仅玩家清伤时刷新 W_DamagePaperdoll,避免 SWAT 挨打串刷玩家纸娃娃
     if valid(ch) then
-        local all = nil
-        pcall(function() all = FindAllOf("W_DamagePaperdoll_C") end)
-        local nW = all and #all or 0
-        cleared[#cleared + 1] = "widgets=" .. tostring(nW)
-        if nW > 0 then
-            for i = 1, nW do
-                local ok = false
-                pcall(function() all[i]:UpdateHealthBP(ch.Resource); ok = true end)
-                if ok then cleared[#cleared + 1] = "ui" .. i end
+        if isPlayer then
+            local all = nil
+            pcall(function() all = FindAllOf("W_DamagePaperdoll_C") end)
+            local nW = all and #all or 0
+            cleared[#cleared + 1] = "widgets=" .. tostring(nW)
+            if nW > 0 then
+                for i = 1, nW do
+                    local ok = false
+                    pcall(function() all[i]:UpdateHealthBP(ch.Resource); ok = true end)
+                    if ok then cleared[#cleared + 1] = "ui" .. i end
+                end
             end
         end
         local okD = false
@@ -236,7 +239,19 @@ local function heal()
     end
 end
 
+local swatScanTick = 0
+local function countTrackedSwat()
+    local n = 0
+    for _, rec in pairs(tracked) do
+        if rec.label == "SWAT" and valid(rec.pawn) then n = n + 1 end
+    end
+    return n
+end
+
 local function trackSwat()
+    swatScanTick = swatScanTick + 1
+    -- 凑齐 4 名 SWAT 队友后降频为每 15 秒兜底补扫(兼容 SpawnSWAT 中途加人),避免每秒全图扫 99 嫌犯
+    if countTrackedSwat() >= 4 and (swatScanTick % 15 ~= 0) then return end
     local all
     local ok = pcall(function() all = FindAllOf("Character") end)
     if not ok or not all then return end
@@ -257,6 +272,9 @@ local shieldDone = false
 
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(self, NewPawn)
     shieldDone = false
+    tracked = {}
+    probed = {}
+    swatScanTick = 0
     local pc = self:get()
     ExecuteWithDelay(2000, function()
         if not valid(pc) then return end
@@ -311,5 +329,5 @@ local function tick()
 end
 
 -- usmap 已导出到 Binaries\Win64\Mappings.usmap,不再每次加载/热重载重导
-log("脚本已加载 v13 控件版")
+log("脚本已加载 v14 控件版")
 tick()

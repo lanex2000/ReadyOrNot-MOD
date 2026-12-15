@@ -50,4 +50,4 @@ tools\repak.exe pack stage out\pakchunk1600-Mod_RoN_Custom_P.pak --version V11 -
 - 全部改动基于官方 2026-12-04 新版基线
 - v3 崩溃原因未定位,整版回退；v4 只保留有现成 mod 背书的字节改动
 - 运行时脚本源码在 `mods\RoNCombatTweaks\main.lua`,当前启用(`mods.txt` 里 `RoNCombatTweaks : 1`),游戏内副本与仓库逐行一致
-- `mods\ammo-expansion` 为独立弹药扩展包(整表覆盖 AmmoDataTable 加 17 行特供弹,块号 1610),见其 README
+- `mods\ammo-expansion` 为独立弹药扩展包(整表覆盖 AmmoDataTable 加 35 行特供弹,块号 1610),见其 README
