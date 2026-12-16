@@ -48,7 +48,7 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 | 9x19_7N31 | 9x19FMJ | 无视护甲,穿透 650 |
 | 10x25_Underwood | 10x25FMJ | 无视护甲,穿透 800,臂腿 1.2 |
 | 45ACP_RIP | 45JHP | 穿透 300,臂腿 1.5,致伤 85 |
-| 12ga_Flechette | 12gaBuck | 16 针,无视护甲,穿透 600 |
+| 12ga_Flechette | 12gaBuck | 12 针,伤害 22.5,无视护甲,穿透 450 |
 | 12ga_Sabot | 12gaSlug | 无视护甲,穿透 2000,耐久 5.0,头 5.0 |
 | 12ga_MagnumBuck | 12gaBuck | 12 弹丸,穿透 300,臂腿 1.6 |
 | 357_HardCast | 357FMJ | 无视护甲,穿透 900 |
@@ -118,7 +118,7 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 | 6.5x48_ELD | 6.5x48JHP | ELD | 伤害 40,穿透 600,致伤 85 |
 | 762x39_8M3 | 762x39JHP | 8M3 | 伤害 38,穿透 400,致伤 90 |
 | 762x51_ELD | 762x51JHP | ELD | 伤害 45,穿透 700,致伤 95 |
-| 762x51_M198 | 762x51FMJ | DUP | 双弹丸 + 球扫,穿透 900 |
+| 762x51_M198 | 762x51FMJ | DUP | 双弹丸 + 球扫,单头伤害 20,穿透 900 |
 | 4.6x30_Action | 4.6x30JHP | ACT | 穿透 250,臂腿 1.3 |
 | 57x28_SS198 | 57x28JHP | SS198 | 伤害 36,穿透 280 |
 | 9x19_HST | 9x19JHP | HST | 伤害 38,穿透 350 |
@@ -138,7 +138,7 @@ dotnet tools\uassetapi\cli\bin\Release\net10.0\UAssetCli.dll setrowfields <out>.
 | 行名 | 基准行 | 标签 | 要点 |
 | --- | --- | --- | --- |
 | 9x17_AP | 9x17FMJ | AP | 无视护甲,穿透 450,挂 `Secondary_P250`,补齐最后一把实弹手枪 |
-| 556x45_M198 | 556x45FMJ | DUP | 双弹丸 + 球扫,穿透 900,挂全部 5.56 武器 |
+| 556x45_M198 | 556x45FMJ | DUP | 双弹丸 + 球扫,单头伤害 20,穿透 900,挂全部 5.56 武器 |
 | 12ga_Frag12 | 12gaSlug | FRAG | 伤害 60,低穿透 120,溅射 60/320,挂全部 12ga 武器 |
 
 顺手把机制字段补了几行:`45ACP_Super`/`10x25_XTP`/`762x51_ELD`/`762x39_8M3` 的 `HitsChance=1.0`(必打断),`45ACP_RIP` 与 `762x39_8M3` 的 `ArteryHitChance` 提到 0.8/0.7
