@@ -3,98 +3,142 @@
     严阵以待(Ready or Not) MOD 一键打包与同步脚本
 .EXAMPLE
     .\tools\sync.ps1                       # 默认打包并同步 clean + lua
-    .\tools\sync.ps1 -Target all           # 重打 clean/full/ammo/zh 并同步 clean + ammo + zh + lua
-    .\tools\sync.ps1 -Target full          # 重打 full 并切换游戏为 full 版(自动清掉 clean)
-    .\tools\sync.ps1 -Target ammo,lua      # 只重打弹药扩展并同步 Lua
-    .\tools\sync.ps1 -Target zh           # 只重打简中翻译修正包并同步
-    .\tools\sync.ps1 -Target full -PackOnly # 只打包到 out\ 不改游戏目录
+    .\tools\sync.ps1 -Target all           # 重打全部并同步 clean/ammo/zh/lua
+    .\tools\sync.ps1 -Target full          # 重打 full 并切换游戏为 full 版
+    .\tools\sync.ps1 -Target zh            # 自动重编 Game.locres 后打包同步
+    .\tools\sync.ps1 -Target lua           # 同步整个 Scripts\ 目录到游戏
+    .\tools\sync.ps1 -Target full -PackOnly
 #>
 param(
     [string[]]$Target = @("clean", "lua"),
     [switch]$PackOnly,
     [string]$GameDir = $(if ($env:RON_GAME_DIR) { $env:RON_GAME_DIR } else { "E:\SteamLibrary\steamapps\common\Ready Or Not\ReadyOrNot" })
 )
-
 $ErrorActionPreference = "Stop"
+Add-Type -AssemblyName Microsoft.VisualBasic
 $repo = Split-Path -Parent $PSScriptRoot
 $repak = Join-Path $repo "tools\repak.exe"
 $outDir = Join-Path $repo "out"
 $gameModsDir = Join-Path $GameDir "Content\Paks\mods"
-$gameLuaPath = Join-Path $GameDir "Binaries\Win64\ue4ss\Mods\RoNCombatTweaks\Scripts\main.lua"
+$gamePaksDir = Join-Path $GameDir "Content\Paks"
+$gameLuaDir = Join-Path $GameDir "Binaries\Win64\ue4ss\Mods\RoNCombatTweaks\Scripts"
+$allowedTargets = @("clean", "full", "ammo", "zh", "lua")
 
-if (-not (Test-Path $repak)) { throw "找不到 repak.exe: $repak" }
-if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+if (-not (Test-Path -LiteralPath $repak)) { throw "找不到 repak.exe: $repak" }
+if (-not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
 
-# 展开逗号分隔与 all 别名
 $items = @()
 foreach ($t in $Target) {
     foreach ($part in ($t -split ',')) {
         $p = $part.Trim().ToLowerInvariant()
-        if ($p -eq "all") { $items += @("clean", "full", "ammo", "zh", "lua") }
-        elseif ($p) { $items += $p }
+        if (-not $p) { continue }
+        if ($p -eq "all") { $items += $allowedTargets }
+        elseif ($allowedTargets -contains $p) { $items += $p }
+        else { throw "未知 -Target: $p（允许: $($allowedTargets -join ', '), all）" }
     }
 }
-$items = $items | Select-Object -Unique
+$items = @($items | Select-Object -Unique)
+if ($items.Count -eq 0) { throw "未指定有效 -Target" }
+
+function Remove-FileRecycle {
+    param([string]$Path)
+    if (Test-Path -LiteralPath $Path) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($Path, 'OnlyErrorDialogs', 'SendToRecycleBin') }
+}
+function Remove-DirRecycle {
+    param([string]$Path)
+    if (Test-Path -LiteralPath $Path) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($Path, 'OnlyErrorDialogs', 'SendToRecycleBin') }
+}
+function Test-SameFileBytes {
+    param([string]$A, [string]$B)
+    if (-not (Test-Path -LiteralPath $A) -or -not (Test-Path -LiteralPath $B)) { return $false }
+    $fa = Get-Item -LiteralPath $A; $fb = Get-Item -LiteralPath $B
+    if ($fa.Length -ne $fb.Length) { return $false }
+    $ba = [IO.File]::ReadAllBytes($A); $bb = [IO.File]::ReadAllBytes($B)
+    for ($i = 0; $i -lt $ba.Length; $i++) { if ($ba[$i] -ne $bb[$i]) { return $false } }
+    return $true
+}
 
 function Invoke-Pack {
     param([string]$SrcDir, [string]$PakName, [string[]]$SubDirs)
     $stage = Join-Path $env:TEMP ("ron_stage_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+    $tmpPak = Join-Path $outDir ($PakName + ".tmp")
     try {
+        if (-not (Test-Path -LiteralPath $SrcDir)) { throw "源目录不存在: $SrcDir" }
+        if (-not $SubDirs -or $SubDirs.Count -eq 0) { throw "必须显式指定 -SubDirs" }
         $inner = Join-Path $stage "ReadyOrNot"
         New-Item -ItemType Directory -Path $inner -Force | Out-Null
-        if ($SubDirs -and $SubDirs.Count -gt 0) {
-            foreach ($sd in $SubDirs) {
-                $sp = Join-Path $SrcDir $sd
-                if (Test-Path $sp) { Copy-Item $sp (Join-Path $inner $sd) -Recurse -Force }
-            }
-        } else {
-            Copy-Item (Join-Path $SrcDir "*") $inner -Recurse -Force
+        $copied = 0
+        foreach ($sd in $SubDirs) {
+            $sp = Join-Path $SrcDir $sd
+            if (Test-Path -LiteralPath $sp) { Copy-Item -LiteralPath $sp -Destination (Join-Path $inner $sd) -Recurse -Force; $copied++ }
         }
+        if ($copied -eq 0) { throw "源目录无有效子目录: $SrcDir ($($SubDirs -join ','))" }
+        Remove-FileRecycle $tmpPak
+        & $repak pack $stage $tmpPak --version V11 --compression Oodle | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "repak pack 失败: $PakName exit=$LASTEXITCODE" }
+        if (-not (Test-Path -LiteralPath $tmpPak)) { throw "repak pack 未产出临时包: $tmpPak" }
+        $list = @(& $repak list $tmpPak)
+        if ($LASTEXITCODE -ne 0) { throw "repak list 失败: $PakName exit=$LASTEXITCODE" }
+        $cnt = $list.Count
+        if ($cnt -le 0) { throw "空包，拒绝覆盖: $PakName" }
         $outPak = Join-Path $outDir $PakName
-        & $repak pack $stage $outPak --version V11 --compression Oodle | Out-Null
-        $cnt = (& $repak list $outPak).Count
-        $kb = [math]::Round((Get-Item $outPak).Length / 1KB, 1)
-        $hash = (Get-FileHash $outPak -Algorithm SHA256).Hash.Substring(0, 12)
-        Write-Host ("[PACK] {0}: {1} files, {2}KB, sha256={3}" -f $PakName, $cnt, $kb, $hash)
+        Move-Item -LiteralPath $tmpPak -Destination $outPak -Force
+        $kb = [math]::Round((Get-Item -LiteralPath $outPak).Length / 1KB, 1)
+        Write-Host ("[PACK] {0}: {1} files, {2}KB" -f $PakName, $cnt, $kb)
         return $outPak
     } finally {
-        if (Test-Path $stage) { Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue }
+        Remove-DirRecycle $stage
+        Remove-FileRecycle $tmpPak
     }
 }
 
 function Sync-And-Verify {
     param([string]$Label, [string]$SrcFile, [string]$DstFile)
     if ($PackOnly) { return }
+    if (-not (Test-Path -LiteralPath $SrcFile)) { throw "待同步文件不存在: $SrcFile" }
     $dstParent = Split-Path -Parent $DstFile
-    if (-not (Test-Path $dstParent)) { New-Item -ItemType Directory -Path $dstParent -Force | Out-Null }
-    Copy-Item $SrcFile $DstFile -Force
-    $h1 = (Get-FileHash $SrcFile -Algorithm SHA256).Hash.Substring(0, 12)
-    $h2 = (Get-FileHash $DstFile -Algorithm SHA256).Hash.Substring(0, 12)
-    if ($h1 -ne $h2) { throw "校验失败 $Label : repo=$h1 game=$h2" }
-    Write-Host ("[SYNC] {0}: OK ({1})" -f $Label, $h1)
+    if (-not (Test-Path -LiteralPath $dstParent)) { New-Item -ItemType Directory -Path $dstParent -Force | Out-Null }
+    $tmp = $DstFile + ".tmp"
+    try {
+        Copy-Item -LiteralPath $SrcFile -Destination $tmp -Force
+        if (-not (Test-SameFileBytes $SrcFile $tmp)) { throw "临时件逐字节校验失败 $Label" }
+        Move-Item -LiteralPath $tmp -Destination $DstFile -Force
+        if (-not (Test-SameFileBytes $SrcFile $DstFile)) { throw "落盘逐字节校验失败 $Label" }
+        Write-Host ("[SYNC] {0}: OK (逐字节一致)" -f $Label)
+    } finally {
+        Remove-FileRecycle $tmp
+    }
+}
+
+function Remove-ConflictPak {
+    param([string]$Name)
+    foreach ($d in @($gameModsDir, $gamePaksDir)) {
+        $p = Join-Path $d $Name
+        if (Test-Path -LiteralPath $p) {
+            Remove-FileRecycle $p
+            Write-Host ("[CLEANUP] 移除冲突包: {0}" -f $p)
+        }
+    }
 }
 
 $wantClean = $items -contains "clean"
 $wantFull  = $items -contains "full"
 
 if ($wantClean) {
-    $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\v1.6-clean") -PakName "pakchunk1600-Mod_RoN_Custom_Clean_P.pak"
+    $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\v1.6-clean") -PakName "pakchunk1600-Mod_RoN_Custom_Clean_P.pak" -SubDirs @("Config", "Content", "Plugins")
     if (-not $PackOnly) {
-        $other = Join-Path $gameModsDir "pakchunk1600-Mod_RoN_Custom_Full_P.pak"
-        if (Test-Path $other) { Remove-Item $other -Force; Write-Host "[CLEANUP] 移除冲突的 Full 版包" }
+        Remove-ConflictPak "pakchunk1600-Mod_RoN_Custom_Full_P.pak"
         Sync-And-Verify -Label "1600-clean" -SrcFile $pak -DstFile (Join-Path $gameModsDir "pakchunk1600-Mod_RoN_Custom_Clean_P.pak")
     }
 }
 
 if ($wantFull) {
-    $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\v1.6-full") -PakName "pakchunk1600-Mod_RoN_Custom_Full_P.pak"
-    # 同时指定 clean 与 full (例如 -Target all) 时，full 仅落盘 out\ 备用，不顶掉刚装的 clean
+    $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\v1.6-full") -PakName "pakchunk1600-Mod_RoN_Custom_Full_P.pak" -SubDirs @("Config", "Content", "Plugins")
     if (-not $PackOnly -and -not $wantClean) {
-        $other = Join-Path $gameModsDir "pakchunk1600-Mod_RoN_Custom_Clean_P.pak"
-        if (Test-Path $other) { Remove-Item $other -Force; Write-Host "[CLEANUP] 移除冲突的 Clean 版包" }
+        Remove-ConflictPak "pakchunk1600-Mod_RoN_Custom_Clean_P.pak"
         Sync-And-Verify -Label "1600-full" -SrcFile $pak -DstFile (Join-Path $gameModsDir "pakchunk1600-Mod_RoN_Custom_Full_P.pak")
     } elseif (-not $PackOnly) {
-        Write-Host "[INFO] all 模式下 Full 版已打包至 out\ 备用，游戏内保持 Clean 版"
+        Write-Host "[INFO] all 模式下 Full 版已打包至 out 备用，游戏内保持 Clean 版"
     }
 }
 
@@ -104,11 +148,39 @@ if ($items -contains "ammo") {
 }
 
 if ($items -contains "zh") {
+    $node = Get-Command node -ErrorAction Stop
+    $buildLocres = Join-Path $repo "mods\zh-fix\build-locres.mjs"
+    & $node.Source $buildLocres
+    if ($LASTEXITCODE -ne 0) { throw "build-locres.mjs 失败: exit=$LASTEXITCODE" }
     $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\zh-fix") -PakName "pakchunk1620-Mod_ZH_Fix_P.pak" -SubDirs @("Content")
     Sync-And-Verify -Label "1620-zh" -SrcFile $pak -DstFile (Join-Path $gameModsDir "pakchunk1620-Mod_ZH_Fix_P.pak")
 }
 
 if ($items -contains "lua") {
-    $srcLua = Join-Path $repo "mods\RoNCombatTweaks\main.lua"
-    Sync-And-Verify -Label "main.lua" -SrcFile $srcLua -DstFile $gameLuaPath
+    $srcRoot = Join-Path $repo "mods\RoNCombatTweaks\Scripts"
+    if (-not (Test-Path -LiteralPath $srcRoot)) { throw "找不到 Lua Scripts 目录: $srcRoot" }
+    $srcFiles = @(Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Filter "*.lua")
+    if ($srcFiles.Count -eq 0) { throw "Scripts 目录无 Lua 文件" }
+    if (-not $PackOnly) {
+        if (-not (Test-Path -LiteralPath $gameLuaDir)) { New-Item -ItemType Directory -Path $gameLuaDir -Force | Out-Null }
+        $expected = @{}
+        foreach ($f in $srcFiles) {
+            $rel = [IO.Path]::GetRelativePath($srcRoot, $f.FullName)
+            $expected[$rel] = $f.FullName
+            Sync-And-Verify -Label ("lua/" + $rel) -SrcFile $f.FullName -DstFile (Join-Path $gameLuaDir $rel)
+        }
+        $dstFiles = @(Get-ChildItem -LiteralPath $gameLuaDir -Recurse -File -Filter "*.lua")
+        foreach ($df in $dstFiles) {
+            $rel = [IO.Path]::GetRelativePath($gameLuaDir, $df.FullName)
+            if (-not $expected.ContainsKey($rel)) { Remove-FileRecycle $df.FullName; Write-Host ("[CLEANUP] 移除旧 Lua: {0}" -f $rel) }
+        }
+        $dstCount = @(Get-ChildItem -LiteralPath $gameLuaDir -Recurse -File -Filter "*.lua").Count
+        if ($dstCount -ne $srcFiles.Count) { throw "Lua 文件清单数量不一致: src=$($srcFiles.Count) dst=$dstCount" }
+        foreach ($rel in $expected.Keys) {
+            $dst = Join-Path $gameLuaDir $rel
+            if (-not (Test-Path -LiteralPath $dst)) { throw "Lua 缺失: $rel" }
+            if (-not (Test-SameFileBytes $expected[$rel] $dst)) { throw "Lua 逐字节不一致: $rel" }
+        }
+        Write-Host ("[SYNC] lua: OK ({0} files, 清单与逐字节一致)" -f $srcFiles.Count)
+    }
 }

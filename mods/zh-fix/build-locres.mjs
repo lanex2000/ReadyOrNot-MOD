@@ -31,7 +31,9 @@ function parseArgs(argv) {
 
 function readFString(buf, state) {
   const start = state.pos;
+  if (state.pos + 4 > buf.length) throw new Error(`字符串长度头越界 @${state.pos}`);
   const len = buf.readInt32LE(state.pos);
+  if (len === -2147483648) throw new Error(`字符串长度非法 @${start}`);
   state.pos += 4;
   if (len === 0) return { text: '', start, end: state.pos, utf16: false };
   if (len > 0) {
@@ -79,7 +81,7 @@ function parseLocres(buf) {
       const sourceStringHash = buf.readUInt32LE(state.pos);
       state.pos += 4;
       const strIdxOffset = state.pos;
-      const strIdx = buf.readInt32LE(state.pos);
+      const strIdx = buf.readUInt32LE(state.pos);
       state.pos += 4;
       const id = `${namespace}::${key}`;
       const entry = { id, namespace, key, keyHash, sourceStringHash, strIdxOffset, strIdx };
@@ -95,9 +97,9 @@ function parseLocres(buf) {
     throw new Error(`条目数不一致：头部 ${entryCount}，实际 ${entries.length}`);
   }
   const sp = { pos: stringTableOffset };
-  const stringCount = buf.readInt32LE(sp.pos);
+  const stringCount = buf.readUInt32LE(sp.pos);
   sp.pos += 4;
-  if (stringCount < 0) throw new Error(`字符串表条数非法: ${stringCount}`);
+  if (stringCount > 0x7fffffff) throw new Error(`字符串表条数非法: ${stringCount}`);
   const strings = [];
   for (let i = 0; i < stringCount; i++) {
     const fstr = readFString(buf, sp);
@@ -114,7 +116,7 @@ function parseLocres(buf) {
   }
   const refCounts = new Array(stringCount).fill(0);
   for (const entry of entries) {
-    if (entry.strIdx < 0 || entry.strIdx >= stringCount) {
+    if (entry.strIdx >= stringCount) {
       throw new Error(`Key ${entry.id} 的 strIdx 越界: ${entry.strIdx}`);
     }
     refCounts[entry.strIdx]++;
@@ -145,6 +147,7 @@ function loadPatches(patchesPath) {
       throw new Error(`补丁 ${id} 的目标文本必须是非空字符串`);
     }
     if (!id.includes('::')) throw new Error(`补丁键缺少 namespace::key 分隔: ${id}`);
+    if (target.includes('\u0000')) throw new Error(`补丁 ${id} 的目标文本含内嵌 NUL`);
     patches.set(id, target);
   }
   return patches;

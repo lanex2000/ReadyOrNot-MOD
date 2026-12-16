@@ -5,7 +5,7 @@
 | 目录 | 内容 | 状态 |
 | --- | --- | --- |
 | repak\ | repak.exe 与 oo2core_9_win64.dll | 可用 |
-| uassetapi\cli\ | 自建 UAssetAPI 命令行（.NET 10） | 可用：tojson 导出、setfloat 改值回写；fromjson 在 cooked 资产上崩，别用 |
+| uassetapi\cli\ | 自建 UAssetAPI 命令行（.NET 10） | 可用：usmap 查询、tojson/fromjson、数值/文本/FName 修改 |
 | sysinternals\ | strings.exe / strings64.exe | 可用，首次跑须带 -accepteula |
 | hexeditor\ | Frhed 十六进制编辑器 | 可用，GUI 未验 |
 | fmodel\ | FModel 4.4.4 单文件版 | 可用，已验能起来 |
@@ -31,10 +31,15 @@
     dotnet bin\Release\net10.0\UAssetCli.dll mulprops <资产.uasset> <CDO导出名> <系数.json> <out.uasset> [usmap]   # 按字段名乘系数
     dotnet bin\Release\net10.0\UAssetCli.dll setrowtext <表.uasset> <行名> <字段> <值> <out.uasset> [usmap] [civ]   # 改文本单元格
     dotnet bin\Release\net10.0\UAssetCli.dll setrowfields <表.uasset> <规格.json> <out.uasset> [usmap]   # 一次改多行多字段
+    dotnet bin\Release\net10.0\UAssetCli.dll setstructtext <资产.uasset> <CDO导出名> <结构属性> <子字段> <值> <out.uasset> [usmap]
+    dotnet bin\Release\net10.0\UAssetCli.dll setnamearray <资产.uasset> <CDO导出名> <数组属性> <值1[,值2]> <out.uasset> [usmap]
     dotnet bin\Release\net10.0\UAssetCli.dll addstrtable <本地化.uasset> <键值.json> <out.uasset> [usmap]   # 往 StringTable 加键
+    dotnet bin\Release\net10.0\UAssetCli.dll fromjson <a.json> <out.uasset> [usmap]   # 必须带usmap恢复Mappings
+    dotnet bin\Release\net10.0\UAssetCli.dll usmapquery <Mappings.usmap> <类名子串>
+    dotnet bin\Release\net10.0\UAssetCli.dll usmapprops <Mappings.usmap> <属性子串>
 
-判据：setfloat 回写后 .uasset 与原件逐字节一致、.uexp 只差改值那几个字节（2026-12-13 在三个霰弹枪蓝图上实测）
-fromjson 在 cooked 资产上会空引用崩，暂不可用
+判据:数值/文本修改统一做 IsFinite 与 Unversioned 浮点0拦截;写后重读自验 Export/Import 数量;FString 按 ASCII/UTF-16LE 编码;FText 修改归位 HistoryType 并清 TableId/Namespace;fromjson 带 usmap 后已可用(scratch副本验证);写盘测试只在 scratch 副本进行.
+2026-12-16:新增 setstructtext/setnamearray/usmapquery/usmapprops 与精确 Export 匹配、FName.DefineDummy、容器深拷贝;setrowtext/setrowfields 的 FText 会归位 Base 或 None.
 addrows 规格为 `[{"name":"新行名","base":"基准行","set":{"字段":"值"}}]`;bool 写 true/false,整型与 byte 写整数,浮点写小数
 2026-12-13 在 AmmoDataTable 实测:41 行 → 58 行,原行值不变,新行 119 处字段全部落值
 

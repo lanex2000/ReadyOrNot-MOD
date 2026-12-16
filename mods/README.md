@@ -49,5 +49,6 @@ tools\repak.exe pack stage out\pakchunk1600-Mod_RoN_Custom_P.pak --version V11 -
 - 版本号从 2026-12-13 起按 1.x 记：v10→`v1.0`、v11→`v1.1`、v12→`v1.2`、v13→`v1.3`；`v1`–`v9` 保持原名不改
 - 全部改动基于官方 2026-12-04 新版基线
 - v3 崩溃原因未定位,整版回退；v4 只保留有现成 mod 背书的字节改动
-- 运行时脚本源码在 `mods\RoNCombatTweaks\main.lua`,当前启用(`mods.txt` 里 `RoNCombatTweaks : 1`),游戏内副本与仓库逐行一致
+- 运行时脚本源码已模块化到 `mods\RoNCombatTweaks\Scripts\`（入口 main.lua + config/core/ui/modules），当前启用(`mods.txt` 里 `RoNCombatTweaks : 1`),同步后游戏内 Scripts 副本与仓库逐字节一致
+- 安全默认(2026-12-16):未验原生UFunction默认停用(F8/F9/F10/F11、自动收枪/捆绑/汇报/解锁、平民投降);默认只做字段级被动动作与F5合匣;详情见 `mods\RoNCombatTweaks\README.md`
 - `mods\ammo-expansion` 为独立弹药扩展包(整表覆盖 AmmoDataTable 加 35 行特供弹,块号 1610),见其 README

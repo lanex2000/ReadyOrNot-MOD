@@ -1,82 +1,74 @@
-# RoNCombatTweaks 使用手册（v4.4）
+# RoNCombatTweaks 使用手册（v4.4 安全降级版）
 
-面向 Ready or Not（UE 5.3 + RE-UE4SS v4.0.0）的运行时战斗与 QOL 增强脚本。
-源码：`mods/RoNCombatTweaks/main.lua`｜游戏内加载路径：`ReadyOrNot/Binaries/Win64/ue4ss/Mods/RoNCombatTweaks/Scripts/main.lua`。
+面向 Ready or Not（UE 5.3 + RE-UE4SS v4.0.0）的运行时战斗与 QOL 增强脚本.
 
----
+- 源码:`mods/RoNCombatTweaks/Scripts/main.lua` + `config.lua` + `core/{safe_ue,lifecycle,scheduler}.lua` + `ui/toast.lua` + `modules/*.lua`.
+- 游戏内加载路径:`ReadyOrNot/Binaries/Win64/ue4ss/Mods/RoNCombatTweaks/Scripts/main.lua`.
+- 2026-12-16:旧单文件`mods/RoNCombatTweaks/main.lua`已删除;同步工具`tools/sync.ps1 -Target lua`同步整个Scripts目录.
+- **未验原生API默认停用**:阶段一usmap只给出字段,未提供这些UFunction的正式参数签名;以下原生方法/RPC在运行期未经反射确认,默认不自动执行,也不以pcall保护宣称安全:
+  - `Server_ReportTarget`、`ArrestComplete`、`OnRep_EvidenceState`、`Surrender`、`UnlockDoor`、`Unlock`
+  - `RemoveInventoryItem`、`EquipItem`、`MoveToActor`、`SetFocus`、`ReportNoiseEvent`、`ConfigureSense`、`StopBleeding`、`ResetAllLimbHealth`、`ResetAllLimbTickets`、`SetHealthStatus`、`UpdateHealthBP`、`SetCanBeDamaged`、`SetActorHiddenInGame`、`SetActorEnableCollision`、`GetDefaultObject`
+  - 旧`LoadAsset`与裸`world:SpawnActor`已删除.
 
-## 一、热键总表（已避开 UH-60 键位）
+## 一、默认开关与降级(关键)
 
-触发或切换时，屏幕上方会弹出 3.5 秒青色中文状态提示（同时写入 `Binaries/Win64/ue4ss/UE4SS.log`）。
+`Scripts/config.lua`默认值:
 
-| 热键 | 归属 | 功能说明 |
+| 配置 | 默认值 | 含义 |
 | --- | --- | --- |
-| **`F5`** | RoNCombatTweaks | **按弹种合并 / 恢复弹匣**：按 `AmmoType` 把主/副武器同弹种弹匣合并为 1 个满匣（如 AP 30×3 → 90×1、JHP 30×3 → 90×1）；再按一次按**当前实际剩余发数**无损拆回原容量，不刷弹不吞弹 |
-| **`F6`** | UH-60 Air Support | 呼叫 / 撤离黑鹰空中支援（默认也支持手持平板 → `AIR` 标签页） |
-| **`F7`** | UH-60 Air Support | 重设黑鹰盘旋目标点 |
-| **`F8`** | RoNCombatTweaks | **自动拉人冲脸开关**：按 `人数 / 2` 秒动态节拍分波调动 6 米外最近的 1–5 名存活嫌犯，并每 2 秒同步续推最近最多 6 人（4.5 米停步护栏），直到全图清光或再按 `F8` 手动中止 |
-| **`F9`** | RoNCombatTweaks | **嫌犯 Eco 手枪局**：缴掉全图存活嫌犯主武器，逼切手枪 |
-| **`F10`** | RoNCombatTweaks | **嫌犯长枪局**：从 8 款步枪池（`AK102`/`AK103`/`M4A1`/`MK18`/`HK416`/`G36C`/`FAL`/`SCARL`）随机给全图存活嫌犯发步枪 |
-| **`F11`** | RoNCombatTweaks | **切换平民行为模式**：`自觉投降不起身` ↔ `往出口跑` |
+| `AUTO_COLLECT_WEAPONS` | `false` | 自动收枪/证物迁移默认停用(需同时打开`EXPERIMENTAL_EVIDENCE_COLLECT`) |
+| `AUTO_ARREST_ENABLED` | `false` | 自动捆绑/自动汇报默认停用(需同时打开`EXPERIMENTAL_ARREST_REPORT`) |
+| `AUTO_UNLOCK_DOORS` | `false` | 自动解锁门默认停用(需同时打开`EXPERIMENTAL_UNLOCK_DOORS`) |
+| `CIV_BEHAVIOR_MODE` | `off` | 平民行为默认关闭;F11默认停用(需`EXPERIMENTAL_CIVILIAN_BEHAVIOR=true`) |
+| `EXPERIMENTAL_NATIVE_METHODS` | `false` | 玩家/SWAT原生方法、持刀隐藏/碰撞、平民SetCanBeDamaged、盾牌CDO等默认不调 |
+| `EXPERIMENTAL_F8_RUSH` | `false` | F8自动拉人默认停用 |
+| `EXPERIMENTAL_F9_ECO` | `false` | F9 Eco默认停用 |
+| `EXPERIMENTAL_F10_RIFLE` | `false` | F10无已确认生成签名,保持停用(即使改true也不执行) |
+| `EXPERIMENTAL_CIVILIAN_BEHAVIOR` | `false` | 平民投降/往出口默认停用 |
+| `EXPERIMENTAL_ARREST_REPORT` | `false` | 自动汇报/ArrestComplete默认停用 |
+| `EXPERIMENTAL_EVIDENCE_COLLECT` | `false` | 自动收枪/证物OnRep默认停用 |
+| `EXPERIMENTAL_UNLOCK_DOORS` | `false` | 自动解锁门默认停用 |
+| `RECOIL_RUNTIME_MULT` | `1.0` | pakchunk1610 CDO已按字段静态烘焙约0.4/0.5/0.6;禁止再叠旧0.25 |
+| `TICK_INTERVAL_MS` | `1000` | 主循环间隔 |
+| `AUTO_SWEEP_INTERVAL` | `15` | 15秒节拍(仅控制默认字段级动作的周期) |
+| `HOTKEY_COOLDOWN` | `0.35` | 热键限流秒 |
 
----
+启动时还会写`UE4SS.log`并尝试弹Toast: "未验原生API默认停用: F8/F9/F10/F11与自动收枪/捆绑/汇报/解锁; 详见UE4SS.log".
 
-## 二、常驻自动功能（全部串行跑在 GameThread）
+## 二、热键状态
 
-| 模块 | 触发周期 | 行为说明 |
+| 热键 | 默认状态 | 说明 |
 | --- | --- | --- |
-| **血量 / 移速 / 回血 / 清伤** | 1s | 玩家与 SWAT 血量置 `3000`、`MaxWalkSpeed = 450`；每秒回血 5%、自动止血并重置肢体伤势与腿部减速；玩家清伤同步刷新纸娃娃 `W_DamagePaperdoll_C` |
-| **玩家自身免控** | 1s | 仅对玩家生效（SWAT 本身不吃负面），清除闪光/毒气/震撼/压制，适配 40 米大范围投掷物 |
-| **SWAT 感知拉宽** | 开局一次 | 按 `SightConfig` / `HearingConfig` 配置对象去重拉宽视野（上限 22000）与听觉（上限 20000），治背身发呆 |
-| **运行时后坐力压制** | 2s（去重） | 对玩家背包内主/副武器（含第三方枪 mod）的 11 项后坐力/散布字段乘 `0.25`（`0.5 × 0.5`），每把枪仅乘一次 |
-| **禁劫持 & 禁处决人质** | 实时钩子 + 2s | 拦截 `TakeHostageActivity`（松手时间归零）并清零 `KillHostageChanceAnimNotify` 处决概率 |
-| **自动完成平民/炸弹目标** | 开局 5s 起 | 自动将 `RescueAllOfTheCivilians` 与 `DefuseBombThreats` 置为完成；**不碰** `BringOrderToChaos` 与 `RescueCivilianByTag`（VIP） |
-| **全图自动解锁门** | 开局 4s | 解锁全图 `Door` 锁门，防止冲脸嫌犯被锁门卡死 |
-| **平民免伤保护** | 15s（去重） | 对场上 `CivilianCharacter` 设 `bCanBeDamaged = false`，防高溅射弹/流弹误杀平民引发队友反水 |
-| **禁持刀嫌犯** | 15s（去重） | 清零嫌犯近战刀伤害并移除 `MeleeWeapon`（与 ini `MaxMeleeSuspects = 0` 双保险） |
-| **自动收枪 / 捆人 / 报死** | 15s（单轮限 4 人） | 原生 `CanBeCollected()` 收落地武器，普通掉落武器无主复核后直接销毁防 SWAT 复捡（不动任务证物箱）；站/跪姿投降嫌犯与活平民自动 `ArrestComplete`；死亡、断肢与晕厥布娃娃统一走 `Server_ReportTarget` 安全汇报，并实时拦截 SWAT 重复收尾活动 |
-| **警局大厅守卫** | 常驻 | 在 `RoN_Station` / `Lobby` / `MainMenu` 自动跳过战局收枪、捆人、解锁门、自动目标等逻辑，只保留血量/移速/后坐力/`F5` 合匣 |
-| **盾牌闪光调参** | 开局一次 | 对 `BP_BallisticShield_MW3` CDO 设 `FlashCount = 6`、`FlashCD = 15.0` |
+| F5 | **可用(字段级)** | 两趟ForEach合并/恢复弹匣,优先`MagIndex`当前槽;仅改`Ammo`/`AmmoMax`字段与结构体,不调用未验原生方法 |
+| F8 | **未验默认停用** | 需`EXPERIMENTAL_F8_RUSH=true`才启用;否则Toast提示停用 |
+| F9 | **未验默认停用** | 需`EXPERIMENTAL_F9_ECO=true`;否则提示停用;启用时仍依赖未正式确认的RemoveInventoryItem/EquipItem |
+| F10 | **停用** | 无已确认的生成/入包函数签名;旧加载/裸生成已删除;按F10只提示停用 |
+| F11 | **未验默认停用** | 需`EXPERIMENTAL_CIVILIAN_BEHAVIOR=true`;默认CIV_BEHAVIOR_MODE=off;否则Toast提示停用 |
 
----
+## 三、默认被动字段级动作(无未验原生UFunction调用)
 
-## 三、顶部常用开关（`main.lua` 第 47–64 行）
+- 玩家/SWAT血量、移速、回血、免责字段复位、腿部减速字段、SWAT感知字段、SWAT/CDO字段:只做字段读写;涉及`ConfigureSense/StopBleeding/ResetAllLimb*/SetHealthStatus/UpdateHealthBP/GetDefaultObject`的调用在`EXPERIMENTAL_NATIVE_METHODS=false`时跳过.
+- 玩家免控:仅把`bRepStunned/bStunAimLocked/GasDamage*/StunMovementSpeedMultiplier/FearSuppressionScale/BoneSuppressionAmount`等字段复位;阶段一未确认`EndStun`签名,不调用.
+- 平民免伤:默认仅写`civ.bCanBeDamaged=false`;调用`SetCanBeDamaged`需`EXPERIMENTAL_NATIVE_METHODS=true`.
+- 自动完成`RescueAllOfTheCivilians`/`DefuseBombThreats`目标:仅写`ObjectiveStatus=1`,不调候选完成函数、不手工Broadcast.
+- 禁劫持:仅周期把`TakeHostageActivity.TimeToSurrenderHostage`归零;不注册半构造hook,不调用Abort/Finish/End/Cancel,不清KillHostageChance字段(字段名未查清).
+- 禁持刀:默认只把`MeleeDamage=0/bApplyBleed=false`及交互组件的字段关掉;隐藏/禁碰撞需`EXPERIMENTAL_NATIVE_METHODS=true`.
+- F10停用、自动收枪/自动捆绑/自动汇报/自动解锁/平民投降默认停用,分别保留`EXPERIMENTAL_*`开关作显式实验入口;这些实验入口即使打开也属于运行期未验,不得当作已修复.
 
-改完保存后，执行同步命令即可热重载（游戏已开启 `EnableAutoReloadingLuaMods = 1`，无需重启）：
+## 四、常驻安全底座
 
-- `TARGET_HP = 3000.0` / `TARGET_WALK = 450.0`
-- `RECOIL_RUNTIME_MULT = 0.5 * 0.5`（设为 `1.0` 关闭）
-- `RUSH_MIN_DIST = 600.0` / `RUSH_STOP_RADIUS = 450.0`（厘米）
-- `AUTO_COMPLETE_CIV_BOMB = true`（玩 `v1.6-full` 想手动救人拆弹时改 `false`）
-- `AUTO_SWEEP_INTERVAL = 15`（收枪/捆人/报死周期，秒）
-- `CIV_BEHAVIOR_MODE = "surrender"`（`"surrender"` / `"exit"` / `"off"`）
+- `core/safe_ue.lua`:isAlive拆分`IsValid`/`HasAnyFlags`(失败即false)/`IsActorBeingDestroyed`仅对`IsA("/Script/Engine.Actor")`对象调用(失败即false);对象TArray先`snapshotObjectArray`.
+- `main.lua`:用`debug.getinfo(1,"S").source`取Scripts目录,去重前置注入`package.path`.
+- `core/scheduler.lua`:下一次tick写在`ExecuteInGameThread`回调末尾;延迟回调只传原始值,禁止闭包捕获UObject.
+- `ui/toast.lua`:UserWidget只用`WidgetBlueprintLibrary:Create`;TextBlock用`StaticConstructObject(tCls,tree,FName(""))`并`SetFont`;绑定worldKey/session,切图不强拆旧控件.
 
----
-
-## 四、一键打包与同步（`tools/sync.ps1`）
+## 五、同步与验证
 
 ```powershell
-# 仅同步 Lua（游戏开着可直接热重载）
-.\tools\sync.ps1 -Target lua
-
-# 默认重打 Clean 版(1600) + 同步 Lua
-.\tools\sync.ps1
-
-# 重打全部包(clean/full/ammo/zh)并同步 clean + ammo + zh + lua（需先关闭游戏）
-.\tools\sync.ps1 -Target all
-
-# 切换游戏为 Full 满档版（自动移除冲突的 Clean 包）
-.\tools\sync.ps1 -Target full
+.\tools\sync.ps1 -Target lua              # 同步整个Scripts目录到游戏
+.\tools\sync.ps1 -Target zh -PackOnly     # 自动重编locres并打包1620
+.\tools\sync.ps1 -Target all              # 重打并同步全部
 ```
 
----
-
-## 五、后续待办（已探明口子，待排期）
-
-- **动态补刷嫌犯（突破地图出生点硬上限）**：
-  - 实证入口：复用地图原生 `/Script/ReadyOrNot.AISpawn`（自带合法 NavMesh 坐标、本关嫌犯原型、武器与 GOAP Controller）；
-  - 思路：筛选离玩家 **15 米开外**且原 `SpawnedCharacter` 已死/已捆的 `AISpawn`，清空 `SpawnedCharacter` 后调用原生生成函数（首跑挂 `probeFunctionsOnce("AISpawn", ...)` 锁真函数名）；
-  - 待定项：触发方式（热键 `F4` 手动刷波 vs 场上存活 `< 15` 自动补刷）与单局总增援上限（如 `100` / `150` / `200`）。
-
----
-*整理落款：`Gemini 4 Neon`*
+- 2026-12-16:12个Lua通过luaparser语法解析;UAssetCli通过dotnet build;scratch下sync lua/zh/clean通过;未启动游戏/UE4SS,实机行为未验.
+- 旧单文件`mods/RoNCombatTweaks/main.lua`已回收站;脚本改动只在仓库,游戏安装目录Scripts需按发布流程同步后才生效.

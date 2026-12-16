@@ -26,7 +26,7 @@ if (args.Length > 0 && args[0] == "probe") {
 }
 
 if (args.Length < 2) {
-    Console.Error.WriteLine("usage: uacli tojson <a.uasset> [out.json] | fromjson <a.json> <out.uasset>");
+    Console.Error.WriteLine("usage: uacli tojson <a.uasset> [out.json] [usmap] | fromjson <a.json> <out.uasset> [usmap]");
     return 2;
 }
 try {
@@ -45,7 +45,9 @@ try {
         }
         case "fromjson": {
             var asset = UAsset.DeserializeJson(File.ReadAllText(args[1]));
-            asset.Write(args[2]);
+            if (args.Length > 3 && !string.IsNullOrWhiteSpace(args[3]))
+                asset.Mappings = new Usmap(args[3]);
+            WriteAndVerify(asset, args[2]);
             Console.WriteLine(args[2]);
             return 0;
         }
@@ -61,6 +63,7 @@ try {
                 asset = new UAsset(src, EngineVersion.VER_UE5_3, new Usmap(args[5]), 0);
             else
                 asset = new UAsset(src, EngineVersion.VER_UE5_3);
+            EnsureFinite(val, "setfloat " + prop, false, asset.IsUnversioned);
             int changed = 0;
             foreach (var ex in asset.Exports) {
                 if (ex is not NormalExport ne || ne.Data == null) continue;
@@ -71,7 +74,7 @@ try {
                 }
             }
             if (changed == 0) { Console.Error.WriteLine("prop not found: " + prop); return 1; }
-            asset.Write(outPath);
+            WriteAndVerify(asset, outPath);
             Console.WriteLine("changed " + changed + " -> " + outPath);
             return 0;
         }
@@ -91,6 +94,7 @@ try {
                 asset2 = new UAsset(src2, EngineVersion.VER_UE5_3, new Usmap(args[5]), 0);
             else
                 asset2 = new UAsset(src2, EngineVersion.VER_UE5_3);
+            if (!isBool) EnsureFinite(fv, "settabledata " + field, false, asset2.IsUnversioned);
             int rows = 0, changed2 = 0;
             foreach (var ex in asset2.Exports) {
                 if (ex is not DataTableExport dte || dte.Table == null || dte.Table.Data == null) continue;
@@ -106,7 +110,7 @@ try {
                 }
             }
             if (changed2 == 0) { Console.Error.WriteLine("field not found in table: " + field); return 1; }
-            asset2.Write(outPath2);
+            WriteAndVerify(asset2, outPath2);
             Console.WriteLine("rows=" + rows + " changed=" + changed2 + " -> " + outPath2);
             return 0;
         }
@@ -131,7 +135,7 @@ try {
                 }
                 dte2.Table.Data = rows2;
             }
-            assetD.Write(outD);
+            WriteAndVerify(assetD, outD);
             Console.WriteLine("kept=" + kept + " removed=" + removed + " -> " + outD);
             return 0;
         }
@@ -175,6 +179,7 @@ try {
                 assetC = new UAsset(srcC, EngineVersion.VER_UE5_3, new Usmap(args[6]), 0);
             else
                 assetC = new UAsset(srcC, EngineVersion.VER_UE5_3);
+            if (!isBoolC && !isIntC) EnsureFinite(fvC, "setcell " + fieldC, false, assetC.IsUnversioned);
             int changedC = 0; bool rowSeen = false;
             foreach (var ex in assetC.Exports) {
                 if (ex is not DataTableExport dtc || dtc.Table == null || dtc.Table.Data == null) continue;
@@ -193,7 +198,7 @@ try {
             }
             if (!rowSeen) { Console.Error.WriteLine("row not found: " + rowName); return 1; }
             if (changedC == 0) { Console.Error.WriteLine("field not found in row: " + fieldC); return 1; }
-            assetC.Write(outC);
+            WriteAndVerify(assetC, outC);
             Console.WriteLine("row=" + rowName + " field=" + fieldC + " changed=" + changedC + " -> " + outC);
             return 0;
         }
@@ -218,13 +223,13 @@ try {
                     foreach (var row in dteA.Table.Data) { if (row.Name.ToString() == sp.Base) { baseRow = row; break; } }
                     if (baseRow == null) { Console.Error.WriteLine("base row not found: " + sp.Base); return 1; }
                     var clone = (StructPropertyData)baseRow.Clone();
-                    clone.Name = new FName(assetA, sp.Name, 0);
+            clone.Name = new FName(assetA, sp.Name, 0);
                     clone.Value = DeepCopy(baseRow.Value);
                     if (sp.Set != null) {
                         foreach (var kv in sp.Set) {
                             var pd = clone.Value.Find(x => x.Name.ToString() == kv.Key);
                             if (pd == null) { Console.Error.WriteLine("field not in row " + sp.Name + ": " + kv.Key); return 1; }
-                            fieldsSet += ApplyValue(pd, kv.Value);
+            fieldsSet += ApplyValue(pd, kv.Value, assetA.IsUnversioned);
                         }
                     }
                     dteA.Table.Data.Add(clone);
@@ -232,7 +237,7 @@ try {
                 }
             }
             if (added == 0) { Console.Error.WriteLine("no DataTableExport found"); return 1; }
-            assetA.Write(outA);
+            WriteAndVerify(assetA, outA);
             Console.WriteLine("added=" + added + " fieldWrites=" + fieldsSet + " -> " + outA);
             return 0;
         }
@@ -251,7 +256,7 @@ try {
                 assetN = new UAsset(srcN, EngineVersion.VER_UE5_3);
             NormalExport? target = null;
             foreach (var ex in assetN.Exports) {
-                if (ex is NormalExport ne && ne.ObjectName.ToString().Contains(expName)) { target = ne; break; }
+                if (ex is NormalExport ne && ne.ObjectName.ToString() == expName) { target = ne; break; }
             }
             if (target == null) { Console.Error.WriteLine("export not found: " + expName); return 1; }
             ArrayPropertyData? arr = null;
@@ -263,14 +268,14 @@ try {
                 bool exists = false;
                 foreach (var e in current) { if (e is NamePropertyData nn && nn.Value.ToString() == v) { exists = true; break; } }
                 if (exists) continue;
-                var npd = new NamePropertyData(new FName(assetN, current.Count.ToString(CultureInfo.InvariantCulture), 0));
+                var npd = new NamePropertyData(FName.DefineDummy(assetN, current.Count.ToString(CultureInfo.InvariantCulture), 0));
                 npd.Value = new FName(assetN, v, 0);
                 current.Add(npd);
                 addedN++;
             }
             if (addedN == 0) { Console.Error.WriteLine("nothing to add (all present)"); return 1; }
             arr.Value = current.ToArray();
-            assetN.Write(outN);
+            WriteAndVerify(assetN, outN);
             Console.WriteLine("export=" + target.ObjectName + " prop=" + propN + " added=" + addedN + " total=" + current.Count + " -> " + outN);
             return 0;
         }
@@ -291,16 +296,17 @@ try {
             NormalExport? targetM = null;
             foreach (var ex in assetM.Exports) { if (ex is NormalExport n && n.ObjectName.ToString() == expM) { targetM = n; break; } }
             if (targetM == null) { Console.Error.WriteLine("export not found: " + expM); return 1; }
+            foreach (var factor in factors.Values) EnsureFinite(factor, "mulprops factor", false, assetM.IsUnversioned);
             int changedM = 0;
             foreach (var pd in targetM.Data) {
                 var nm = pd.Name.ToString();
                 if (!factors.ContainsKey(nm)) continue;
                 double f = factors[nm];
-                if (pd is FloatPropertyData fpM) { fpM.Value = (float)(fpM.Value * f); changedM++; }
-                else if (pd is DoublePropertyData dpM) { dpM.Value = dpM.Value * f; changedM++; }
+                if (pd is FloatPropertyData fpM) { var nv = (float)(fpM.Value * f); EnsureFinite(nv, "mulprops " + nm, false, assetM.IsUnversioned); fpM.Value = nv; changedM++; }
+                else if (pd is DoublePropertyData dpM) { var nv = dpM.Value * f; EnsureFinite(nv, "mulprops " + nm, false, assetM.IsUnversioned); dpM.Value = nv; changedM++; }
             }
             if (changedM == 0) { Console.Error.WriteLine("no matching float props"); return 1; }
-            assetM.Write(outM);
+            WriteAndVerify(assetM, outM);
             Console.WriteLine("export=" + targetM.ObjectName + " changed=" + changedM + " -> " + outM);
             return 0;
         }
@@ -319,16 +325,14 @@ try {
                     seenT = true;
                     foreach (var pd in row.Value) {
                         if (pd.Name.ToString() != fldT || pd is not TextPropertyData tp) continue;
-                        tp.Value = new FString(valT, Encoding.UTF8);
-                        if (civT != null) tp.CultureInvariantString = new FString(civT, Encoding.UTF8);
-                        if (args.Length > 8 && args[8] == "literal") { tp.HistoryType = TextHistoryType.Base; }
+                        NormalizeTextBase(tp, valT, civT);
                         chT++;
                     }
                 }
             }
             if (!seenT) { Console.Error.WriteLine("row not found: " + rowT); return 1; }
             if (chT == 0) { Console.Error.WriteLine("text field not found: " + fldT); return 1; }
-            assetT.Write(outT);
+            WriteAndVerify(assetT, outT);
             Console.WriteLine("row=" + rowT + " field=" + fldT + " changed=" + chT + " -> " + outT);
             return 0;
         }
@@ -348,8 +352,8 @@ try {
                 var addM = mapType.GetMethod("Add", new[] { typeof(FString), typeof(FString) });
                 Console.WriteLine("mapType=" + mapType.FullName + " indexer=" + (idx != null) + " add=" + (addM != null));
                 foreach (var kv in entries) {
-                    var kF = new FString(kv.Key, Encoding.UTF8);
-                    var vF = new FString(kv.Value, Encoding.UTF8);
+                    var kF = MakeFString(kv.Key);
+                    var vF = MakeFString(kv.Value);
                     if (addM != null) addM.Invoke(ste.Table, new object[] { kF, vF });
                     else if (idx != null) idx.SetValue(ste.Table, vF, new object[] { kF });
                     else { Console.Error.WriteLine("no way to add"); return 1; }
@@ -357,7 +361,7 @@ try {
                 }
             }
             if (nS == 0) { Console.Error.WriteLine("no StringTableExport found"); return 1; }
-            assetS.Write(outS);
+            WriteAndVerify(assetS, outS);
             Console.WriteLine("added=" + nS + " -> " + outS);
             return 0;
         }
@@ -379,22 +383,26 @@ try {
                         PropertyData? hit = null;
                         foreach (var pd in row.Value) if (pd.Name.ToString() == kv.Key) { hit = pd; break; }
                         if (hit is not TextPropertyData) {
-                            if (hit != null && kv.Value.Value != null) { fieldsN += ApplyValue(hit, kv.Value.Value); changedF++; }
+                            if (hit != null && kv.Value.Value != null) { fieldsN += ApplyValue(hit, kv.Value.Value, assetF.IsUnversioned); changedF++; }
                             else missed.Add(rn + "." + kv.Key);
                             continue;
                         }
                         var tp = (TextPropertyData)hit;
-                        if (kv.Value.Value != null) tp.Value = new FString(kv.Value.Value, Encoding.UTF8);
-                        if (kv.Value.Civ != null) tp.CultureInvariantString = new FString(kv.Value.Civ, Encoding.UTF8);
-                        if (kv.Value.Literal) tp.HistoryType = TextHistoryType.Base;
-                        if (kv.Value.History == "None") { tp.HistoryType = TextHistoryType.None; tp.Value = new FString("", Encoding.UTF8); tp.Namespace = new FString("", Encoding.UTF8); }
+                        if (kv.Value.History == "None") {
+                            ClearTextNone(tp);
+                        } else if (kv.Value.Value != null) {
+                            NormalizeTextBase(tp, kv.Value.Value, kv.Value.Civ);
+                        } else {
+                            if (kv.Value.Civ != null) tp.CultureInvariantString = MakeFString(kv.Value.Civ);
+                            if (kv.Value.Literal) NormalizeTextBase(tp, tp.Value.ToString(), kv.Value.Civ);
+                        }
                         changedF++;
                     }
                 }
             }
             if (missed.Count > 0) Console.Error.WriteLine("missed: " + string.Join(",", missed));
             if (changedF == 0) { Console.Error.WriteLine("nothing changed"); return 1; }
-            assetF.Write(outF);
+            WriteAndVerify(assetF, outF);
             Console.WriteLine("changed=" + changedF + " numericWrites=" + fieldsN + " -> " + outF);
             return 0;
         }
@@ -405,7 +413,7 @@ try {
             string? usmapR = args.Length > 6 && !string.IsNullOrWhiteSpace(args[6]) ? args[6] : null;
             UAsset assetR = usmapR != null ? new UAsset(srcR, EngineVersion.VER_UE5_3, new Usmap(usmapR), 0) : new UAsset(srcR, EngineVersion.VER_UE5_3);
             NormalExport? targetR = null;
-            foreach (var ex in assetR.Exports) { if (ex is NormalExport ne && ne.ObjectName.ToString().Contains(expR)) { targetR = ne; break; } }
+            foreach (var ex in assetR.Exports) { if (ex is NormalExport ne && ne.ObjectName.ToString() == expR) { targetR = ne; break; } }
             if (targetR == null) { Console.Error.WriteLine("export not found: " + expR); return 1; }
             ArrayPropertyData? arrR = null;
             foreach (var pd in targetR.Data) { if (pd.Name.ToString() == propR && pd is ArrayPropertyData a) { arrR = a; break; } }
@@ -413,12 +421,12 @@ try {
             var listR = new List<PropertyData>();
             int idxR = 0;
             foreach (var v in valsR) {
-                var npd = new NamePropertyData(new FName(assetR, (idxR++).ToString(CultureInfo.InvariantCulture), 0));
+                var npd = new NamePropertyData(FName.DefineDummy(assetR, (idxR++).ToString(CultureInfo.InvariantCulture), 0));
                 npd.Value = new FName(assetR, v, 0);
                 listR.Add(npd);
             }
             arrR.Value = listR.ToArray();
-            assetR.Write(outR);
+            WriteAndVerify(assetR, outR);
             Console.WriteLine("export=" + targetR.ObjectName + " prop=" + propR + " replaced=" + valsR.Length + " -> " + outR);
             return 0;
         }
@@ -429,7 +437,7 @@ try {
             string? usmapX = args.Length > 7 && !string.IsNullOrWhiteSpace(args[7]) ? args[7] : null;
             UAsset assetX = usmapX != null ? new UAsset(srcX, EngineVersion.VER_UE5_3, new Usmap(usmapX), 0) : new UAsset(srcX, EngineVersion.VER_UE5_3);
             NormalExport? tgtX = null;
-            foreach (var ex in assetX.Exports) { if (ex is NormalExport ne && ne.ObjectName.ToString().Contains(expX)) { tgtX = ne; break; } }
+            foreach (var ex in assetX.Exports) { if (ex is NormalExport ne && ne.ObjectName.ToString() == expX) { tgtX = ne; break; } }
             if (tgtX == null) { Console.Error.WriteLine("export not found: " + expX); return 1; }
             StructPropertyData? spX = null;
             foreach (var pd in tgtX.Data) { if (pd.Name.ToString() == stX && pd is StructPropertyData s) { spX = s; break; } }
@@ -437,12 +445,11 @@ try {
             int hitX = 0;
             foreach (var c in spX.Value) {
                 if (c.Name.ToString() != subX || c is not TextPropertyData tpX) continue;
-                tpX.Value = new FString(valX, Encoding.UTF8);
-                tpX.CultureInvariantString = new FString(valX, Encoding.UTF8);
+                NormalizeTextBase(tpX, valX, valX);
                 hitX++;
             }
             if (hitX == 0) { Console.Error.WriteLine("sub field not found: " + subX); return 1; }
-            assetX.Write(outX);
+            WriteAndVerify(assetX, outX);
             Console.WriteLine("export=" + tgtX.ObjectName + " " + stX + "." + subX + "=" + valX + " -> " + outX);
             return 0;
         }
@@ -531,21 +538,56 @@ static List<PropertyData> DeepCopy(List<PropertyData> src) {
     foreach (var p in src) dst.Add(DeepCopyOne(p));
     return dst;
 }
+static FString MakeFString(string s) {
+    bool ascii = s.All(ch => ch <= 0x7F);
+    return new FString(s, ascii ? Encoding.ASCII : Encoding.Unicode);
+}
+static void NormalizeTextBase(TextPropertyData tp, string value, string? civ) {
+    tp.HistoryType = TextHistoryType.Base;
+    tp.Value = MakeFString(value);
+    tp.CultureInvariantString = MakeFString(civ ?? "");
+    tp.Namespace = MakeFString("");
+    tp.TableId = new FName();
+}
+static void ClearTextNone(TextPropertyData tp) {
+    tp.HistoryType = TextHistoryType.None;
+    tp.Value = MakeFString("");
+    tp.CultureInvariantString = MakeFString("");
+    tp.Namespace = MakeFString("");
+    tp.TableId = new FName();
+}
+static void EnsureFinite(double value, string what, bool forceNonZero, bool unversioned) {
+    if (double.IsNaN(value) || double.IsInfinity(value)) throw new InvalidOperationException(what + ": 非有限浮点值");
+    if (value == 0.0 && (forceNonZero || unversioned)) throw new InvalidOperationException(what + ": Unversioned 资产禁止写入浮点0");
+}
+static void WriteAndVerify(UAsset asset, string outPath) {
+    asset.Write(outPath);
+    UAsset check = asset.Mappings != null
+        ? new UAsset(outPath, EngineVersion.VER_UE5_3, asset.Mappings, 0)
+        : new UAsset(outPath, EngineVersion.VER_UE5_3);
+    if (check.Exports.Count != asset.Exports.Count || check.Imports.Count != asset.Imports.Count)
+        throw new InvalidOperationException("写后重读自验失败: Export/Import 数量不一致");
+}
 static PropertyData DeepCopyOne(PropertyData p) {
     var c = (PropertyData)p.Clone();
     if (p is StructPropertyData sp && c is StructPropertyData spc) spc.Value = DeepCopy(sp.Value);
+    else if (p is ArrayPropertyData ap && c is ArrayPropertyData apc) apc.Value = ap.Value.Select(DeepCopyOne).ToArray();
+    else if (p is SetPropertyData st && c is SetPropertyData stc) stc.Value = st.Value.Select(DeepCopyOne).ToArray();
+    else if (p is MapPropertyData mp && c is MapPropertyData mpc) {
+        var clonedMap = new TMap<PropertyData, PropertyData>();
+        foreach (var kv in mp.Value) clonedMap.Add(DeepCopyOne(kv.Key), DeepCopyOne(kv.Value));
+        mpc.Value = clonedMap;
+    }
     return c;
 }
-static int ApplyValue(PropertyData pd, string raw) {
+static int ApplyValue(PropertyData pd, string raw, bool unversioned) {
     if (pd is BoolPropertyData bp) { bp.Value = raw == "true"; return 1; }
     if (pd is IntPropertyData ip) { ip.Value = int.Parse(raw, CultureInfo.InvariantCulture); return 1; }
     if (pd is Int64PropertyData i64) { i64.Value = long.Parse(raw, CultureInfo.InvariantCulture); return 1; }
     if (pd is BytePropertyData byp) { byp.Value = byte.Parse(raw, CultureInfo.InvariantCulture); return 1; }
-    if (pd is FloatPropertyData fp) { fp.Value = float.Parse(raw, CultureInfo.InvariantCulture); return 1; }
-    if (pd is DoublePropertyData dp) { dp.Value = double.Parse(raw, CultureInfo.InvariantCulture); return 1; }
+    if (pd is FloatPropertyData fp) { var v = float.Parse(raw, CultureInfo.InvariantCulture); EnsureFinite(v, "setrowfields " + pd.Name, false, unversioned); fp.Value = v; return 1; }
+    if (pd is DoublePropertyData dp) { var v = double.Parse(raw, CultureInfo.InvariantCulture); EnsureFinite(v, "setrowfields " + pd.Name, false, unversioned); dp.Value = v; return 1; }
     return 0;
 }
 class RowSpec { public string Name = ""; public string Base = ""; public Dictionary<string, string>? Set; }
 class RowFieldSpec { public string? Value; public string? Civ; public bool Literal; public string? History; }
-
-
