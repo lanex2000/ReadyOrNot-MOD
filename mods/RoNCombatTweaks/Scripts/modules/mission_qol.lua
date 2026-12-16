@@ -105,6 +105,7 @@ end
 local function tryAutoArrestOne(ch, playerPawn, isCiv)
     local key = safe.fullName(ch)
     if key == "" then return false end
+    if arrestedChars[key] then return false end
     local dead, incap, unarrestable, surrendered = false, false, false, false
     pcall(function() if ch:IsDeadNotUnconscious() then dead = true end end)
     pcall(function() if ch:IsDeadOrUnconscious() then dead = true; incap = true end end)

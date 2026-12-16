@@ -26,7 +26,8 @@ end
 local function currentMagSlot(item, slotCount)
     local cur = nil
     pcall(function() cur = item.MagIndex end)
-    if type(cur) == "number" and cur >= 1 and cur <= slotCount then return math.floor(cur) end
+    -- UE 的 MagIndex 为 0 起始, Lua 槽位为 1 起始
+    if type(cur) == "number" and cur >= 0 and cur < slotCount then return math.floor(cur) + 1 end
     return nil
 end
 

@@ -32,7 +32,7 @@ local function ensureWidget()
         local wCls = StaticFindObject("/Script/UMG.UserWidget")
         local tCls = StaticFindObject("/Script/UMG.TextBlock")
         local wbl = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
-        if not safe.isAlive(wCls) or not safe.isAlive(tCls) or not safe.isAlive(wbl) then
+        if not safe.isValidObject(wCls) or not safe.isValidObject(tCls) or not safe.isValidObject(wbl) then
             error("UMG类未找到")
         end
         local w = wbl:Create(world, wCls, pc)

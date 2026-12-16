@@ -1,7 +1,19 @@
 -- mods/RoNCombatTweaks/Scripts/core/safe_ue.lua
 -- UE 5.3 / RE-UE4SS v4.0.0 安全底座：深度判活与数组快照
 local M = {}
+local DESTROYED_OBJECT_FLAGS = 0x00018000
 local BAD_OBJECT_FLAGS = 0x00018030
+
+-- UClass / Default__* 单例 CDO 不是世界实例,带 RF_ClassDefaultObject/Archetype 标志属正常
+-- 只查 IsValid() 与销毁态,专门给 UClass 和 Default__* 单例 CDO 用
+function M.isValidObject(obj)
+    if obj == nil then return false end
+    local ok, valid = pcall(function() return obj:IsValid() end)
+    if not ok or not valid then return false end
+    local okFlags, bad = pcall(function() return obj:HasAnyFlags(DESTROYED_OBJECT_FLAGS) end)
+    if not okFlags or bad then return false end
+    return true
+end
 
 function M.isAlive(obj)
     if obj == nil then return false end

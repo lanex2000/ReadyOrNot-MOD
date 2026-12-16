@@ -75,7 +75,7 @@ function M.runNextRushWave(gen)
     pcall(function()
         local hear = StaticFindObject("/Script/AIModule.Default__AISense_Hearing")
         local w = pp:GetWorld()
-        if safe.isAlive(hear) and safe.isAlive(w) then
+        if safe.isValidObject(hear) and safe.isAlive(w) then
             hear:ReportNoiseEvent(w, ploc, 1.0, pp, 8000.0, FName("Gunshot"))
         end
     end)

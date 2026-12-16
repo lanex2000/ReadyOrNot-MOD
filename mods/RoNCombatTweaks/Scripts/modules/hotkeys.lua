@@ -31,7 +31,7 @@ local function bindKeySafe(label, keyCode, cb, needMission)
 end
 
 function M.register()
-    bindKeySafe("F5 弹匣合并/恢复", cfg.KEYS.MERGE_MAGS, mags.toggleMergeMagazines, true)
+    bindKeySafe("F5 弹匣合并/恢复", cfg.KEYS.MERGE_MAGS, mags.toggleMergeMagazines, false)
     bindKeySafe("F8 自动拉人开关", cfg.KEYS.SUSPECT_RUSH, suspects.toggleRush, true)
     bindKeySafe("F9 嫌犯Eco局", cfg.KEYS.SUSPECT_ECO, suspects.commandEco, true)
     bindKeySafe("F10 嫌犯长枪局", cfg.KEYS.SUSPECT_RIFLE, suspects.commandRifle, true)
