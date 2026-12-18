@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     严阵以待(Ready or Not) MOD 一键打包与同步脚本
 .EXAMPLE
@@ -165,13 +165,13 @@ if ($items -contains "lua") {
         if (-not (Test-Path -LiteralPath $gameLuaDir)) { New-Item -ItemType Directory -Path $gameLuaDir -Force | Out-Null }
         $expected = @{}
         foreach ($f in $srcFiles) {
-            $rel = [IO.Path]::GetRelativePath($srcRoot, $f.FullName)
+            $rel = $f.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
             $expected[$rel] = $f.FullName
             Sync-And-Verify -Label ("lua/" + $rel) -SrcFile $f.FullName -DstFile (Join-Path $gameLuaDir $rel)
         }
         $dstFiles = @(Get-ChildItem -LiteralPath $gameLuaDir -Recurse -File -Filter "*.lua")
         foreach ($df in $dstFiles) {
-            $rel = [IO.Path]::GetRelativePath($gameLuaDir, $df.FullName)
+            $rel = $df.FullName.Substring($gameLuaDir.Length).TrimStart('\', '/')
             if (-not $expected.ContainsKey($rel)) { Remove-FileRecycle $df.FullName; Write-Host ("[CLEANUP] 移除旧 Lua: {0}" -f $rel) }
         }
         $dstCount = @(Get-ChildItem -LiteralPath $gameLuaDir -Recurse -File -Filter "*.lua").Count

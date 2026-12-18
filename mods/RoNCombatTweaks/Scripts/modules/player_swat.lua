@@ -120,7 +120,7 @@ local function clearInjury(pawn, hcomp, label)
         end
     end
     local wounded = 0
-    if safe.isAlive(ch) then
+    if cfg.EXPERIMENTAL_NATIVE_METHODS and safe.isAlive(ch) then
         for _, ln in ipairs(LIMBS) do
             pcall(function()
                 local limb = ch[ln]
@@ -228,12 +228,12 @@ local function tuneShield()
     if shieldDone then return end
     local cls = nil
     pcall(function() cls = StaticFindObject("/Game/Blueprints/Items/WeaponsRevised/MW_Shield/BP_BallisticShield_MW3.BP_BallisticShield_MW3_C") end)
-    if cls == nil then return end
-    shieldDone = true
+    if not safe.isValidObject(cls) then return end
     local cdo = nil
     pcall(function() cdo = cls:GetDefaultObject() end)
-    if cdo == nil then return end
-    pcall(function() cdo.FlashCount = 6; cdo.FlashCD = 15.0 end)
+    if not safe.isValidObject(cdo) then return end
+    if not pcall(function() cdo.FlashCount = 6; cdo.FlashCD = 15.0 end) then return end
+    shieldDone = true
     local v1, v2
     pcall(function() v1 = cdo.FlashCount; v2 = cdo.FlashCD end)
     cfg.log("盾牌改后 FlashCount=%s FlashCD=%s", tostring(v1), tostring(v2))

@@ -37,6 +37,8 @@ end
 -- 延迟回调只捕获整数 gen；醒来后在 GameThread 重查 pc/pawn
 function M.installHooks(onPlayerReady)
     RegisterHook("/Script/Engine.PlayerController:ClientRestart", function()
+        local wk = safe.getCurrentWorldKey()
+        if wk ~= "" then currentWorldKey = wk end
         M.triggerReset("client_restart")
         local myGen = M.getGen()
         if type(onPlayerReady) == "function" then

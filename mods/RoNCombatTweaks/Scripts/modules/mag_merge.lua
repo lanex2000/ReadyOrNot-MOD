@@ -109,8 +109,13 @@ function M.toggleMergeMagazines()
                         end
                         for _, at in ipairs(order) do
                             local rem = totals[at] or 0
+                            if curIdx ~= nil and slots[curIdx] ~= nil and slots[curIdx].atype == at then
+                                local put = math.min(origMax, rem)
+                                plan[curIdx] = put
+                                rem = rem - put
+                            end
                             for i, s in ipairs(slots) do
-                                if s.atype == at then
+                                if s.atype == at and i ~= curIdx then
                                     local put = math.min(origMax, rem)
                                     plan[i] = put
                                     rem = rem - put

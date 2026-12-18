@@ -29,6 +29,7 @@ local function safeMoveToPlayer(c, pp)
     if not safe.isAlive(c) or not safe.isAlive(pp) then return false end
     local navFilter = nil
     pcall(function() navFilter = StaticFindObject("/Script/NavigationSystem.NavigationQueryFilter") end)
+    if not safe.isValidObject(navFilter) then navFilter = nil end
     pcall(function() c.LastSensedActor = pp; c.LastSensedCharacter = pp end)
     pcall(function() c:SetFocus(pp) end)
     local ok = pcall(function() c:MoveToActor(pp, cfg.RUSH_STOP_RADIUS, true, true, true, navFilter, true) end)
