@@ -44,6 +44,7 @@ try {
             return 0;
         }
         case "fromjson": {
+            if (args.Length < 3) { Console.Error.WriteLine("usage: fromjson <in.json> <out.uasset> [usmap]"); return 2; }
             var asset = UAsset.DeserializeJson(File.ReadAllText(args[1]));
             if (args.Length > 3 && !string.IsNullOrWhiteSpace(args[3]))
                 asset.Mappings = new Usmap(args[3]);
@@ -169,7 +170,7 @@ try {
             if (args.Length < 6) { Console.Error.WriteLine("usage: setcell <in.uasset> <row> <field> <value> <out.uasset> [usmap]"); return 2; }
             var srcC = args[1]; var rowName = args[2]; var fieldC = args[3]; var rawC = args[4]; var outC = args[5];
             bool isBoolC = rawC == "true" || rawC == "false";
-            bool isIntC = !isBoolC && !rawC.Contains(".");
+            bool isIntC = !isBoolC && !rawC.Contains(".") && !rawC.Contains("e") && !rawC.Contains("E");
             bool bvC = rawC == "true";
             int ivC = 0; float fvC = 0f;
             if (isIntC) ivC = int.Parse(rawC, CultureInfo.InvariantCulture);
@@ -383,8 +384,13 @@ try {
                         PropertyData? hit = null;
                         foreach (var pd in row.Value) if (pd.Name.ToString() == kv.Key) { hit = pd; break; }
                         if (hit is not TextPropertyData) {
-                            if (hit != null && kv.Value.Value != null) { fieldsN += ApplyValue(hit, kv.Value.Value, assetF.IsUnversioned); changedF++; }
-                            else missed.Add(rn + "." + kv.Key);
+                            if (hit != null && kv.Value.Value != null) {
+                                int w = ApplyValue(hit, kv.Value.Value, assetF.IsUnversioned);
+                                if (w > 0) { fieldsN += w; changedF++; }
+                                else missed.Add(rn + "." + kv.Key);
+                            } else {
+                                missed.Add(rn + "." + kv.Key);
+                            }
                             continue;
                         }
                         var tp = (TextPropertyData)hit;
@@ -394,7 +400,7 @@ try {
                             NormalizeTextBase(tp, kv.Value.Value, kv.Value.Civ);
                         } else {
                             if (kv.Value.Civ != null) tp.CultureInvariantString = MakeFString(kv.Value.Civ);
-                            if (kv.Value.Literal) NormalizeTextBase(tp, tp.Value.ToString(), kv.Value.Civ);
+                            if (kv.Value.Literal) NormalizeTextBase(tp, tp.Value?.ToString() ?? "", kv.Value.Civ);
                         }
                         changedF++;
                     }
@@ -561,12 +567,26 @@ static void EnsureFinite(double value, string what, bool forceNonZero, bool unve
     if (value == 0.0 && (forceNonZero || unversioned)) throw new InvalidOperationException(what + ": Unversioned 资产禁止写入浮点0");
 }
 static void WriteAndVerify(UAsset asset, string outPath) {
-    asset.Write(outPath);
-    UAsset check = asset.Mappings != null
-        ? new UAsset(outPath, EngineVersion.VER_UE5_3, asset.Mappings, 0)
-        : new UAsset(outPath, EngineVersion.VER_UE5_3);
-    if (check.Exports.Count != asset.Exports.Count || check.Imports.Count != asset.Imports.Count)
-        throw new InvalidOperationException("写后重读自验失败: Export/Import 数量不一致");
+    var dir = Path.GetDirectoryName(Path.GetFullPath(outPath)) ?? ".";
+    var stem = Path.GetFileNameWithoutExtension(outPath);
+    var ext = Path.GetExtension(outPath);
+    var tag = Guid.NewGuid().ToString("N").Substring(0, 8);
+    var tmpAsset = Path.Combine(dir, $"{stem}.tmp_{tag}{ext}");
+    var tmpUexp = Path.ChangeExtension(tmpAsset, ".uexp");
+    var outUexp = Path.ChangeExtension(outPath, ".uexp");
+    try {
+        asset.Write(tmpAsset);
+        UAsset check = asset.Mappings != null
+            ? new UAsset(tmpAsset, EngineVersion.VER_UE5_3, asset.Mappings, 0)
+            : new UAsset(tmpAsset, EngineVersion.VER_UE5_3);
+        if (check.Exports.Count != asset.Exports.Count || check.Imports.Count != asset.Imports.Count)
+            throw new InvalidOperationException("写后重读自验失败: Export/Import 数量不一致");
+        File.Move(tmpAsset, outPath, true);
+        if (File.Exists(tmpUexp)) File.Move(tmpUexp, outUexp, true);
+    } finally {
+        try { if (File.Exists(tmpAsset)) File.Delete(tmpAsset); } catch { }
+        try { if (File.Exists(tmpUexp)) File.Delete(tmpUexp); } catch { }
+    }
 }
 static PropertyData DeepCopyOne(PropertyData p) {
     var c = (PropertyData)p.Clone();
@@ -581,7 +601,11 @@ static PropertyData DeepCopyOne(PropertyData p) {
     return c;
 }
 static int ApplyValue(PropertyData pd, string raw, bool unversioned) {
-    if (pd is BoolPropertyData bp) { bp.Value = raw == "true"; return 1; }
+    if (pd is BoolPropertyData bp) {
+        if (raw == "true") { bp.Value = true; return 1; }
+        if (raw == "false") { bp.Value = false; return 1; }
+        throw new FormatException("invalid bool for " + pd.Name + ": " + raw);
+    }
     if (pd is IntPropertyData ip) { ip.Value = int.Parse(raw, CultureInfo.InvariantCulture); return 1; }
     if (pd is Int64PropertyData i64) { i64.Value = long.Parse(raw, CultureInfo.InvariantCulture); return 1; }
     if (pd is BytePropertyData byp) { byp.Value = byte.Parse(raw, CultureInfo.InvariantCulture); return 1; }

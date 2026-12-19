@@ -26,7 +26,11 @@ function M.startTick(intervalMs, onTick)
         if not running then return end
         ExecuteWithDelay(intervalMs, function()
             ExecuteInGameThread(function()
-                lifecycle.checkWorldChange()
+                if not running then return end
+                local okW, errW = pcall(lifecycle.checkWorldChange)
+                if not okW then
+                    print(string.format("[RoNTweak] 切图检测异常: %s\n", tostring(errW)))
+                end
                 tickCount = tickCount + 1
                 local ok, err = pcall(onTick, tickCount, lifecycle.getGen())
                 if not ok then

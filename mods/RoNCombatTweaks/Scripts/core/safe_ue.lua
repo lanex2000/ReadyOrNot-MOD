@@ -105,6 +105,14 @@ end
 
 function M.getCurrentWorldKey()
     local pc = M.getPlayerController()
+    if not M.isAlive(pc) then
+        -- ClientRestart 过渡期可能尚无存活 Pawn，退化到首个存活本地 PlayerController 取 World
+        for _, cand in ipairs(M.findAllAlive("PlayerController")) do
+            local okLoc, isLoc = pcall(function() return cand:IsLocalController() end)
+            if okLoc and isLoc then pc = cand; break end
+            if not M.isAlive(pc) then pc = cand end
+        end
+    end
     if not M.isAlive(pc) then return "" end
     local ok, world = pcall(function() return pc:GetWorld() end)
     if not ok or not M.isAlive(world) then return "" end

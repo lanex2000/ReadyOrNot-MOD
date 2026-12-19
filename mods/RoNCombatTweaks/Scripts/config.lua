@@ -26,7 +26,6 @@ local M = {
     EXPERIMENTAL_UNLOCK_DOORS = false,
     AUTO_SWEEP_INTERVAL = 15,
     AUTO_ARREST_BUDGET = 4,
-    RIFLE_SPAWN_BUDGET = 2,
     HOTKEY_COOLDOWN = 0.35,
     -- pakchunk1610 CDO 已按字段静态烘焙约 0.4/0.5/0.6；这里固定 1.0 避免二次相乘
     RECOIL_RUNTIME_MULT = 1.0,

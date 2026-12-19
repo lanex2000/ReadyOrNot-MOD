@@ -209,7 +209,7 @@ function M.commandEco()
                 for _, pri in ipairs(primaries) do
                     -- 阶段一仅由exe字符串确认 RemoveInventoryItem 名称存在；参数契约未反射，默认停用，实验开启失败才做隐藏兜底
                     local ok = pcall(function() inv:RemoveInventoryItem(pri) end)
-                    if not ok then
+                    if not ok and cfg.EXPERIMENTAL_NATIVE_METHODS then
                         pcall(function() pri:SetActorHiddenInGame(true) end)
                         pcall(function() pri:SetActorEnableCollision(false) end)
                     end

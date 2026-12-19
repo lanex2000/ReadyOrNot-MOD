@@ -112,9 +112,6 @@ local function tryAutoArrestOne(ch, playerPawn, isCiv)
     pcall(function() if ch.IncapacitatedBy ~= nil then incap = true end end)
     pcall(function() if ch:IsArrestCapable() == false then unarrestable = true end end)
     pcall(function() surrendered = (ch.bSurrendered == true) or (ch.bSurrenderComplete == true) end)
-    if not dead and not incap and not unarrestable then
-        pcall(function() if ch:IsDeadOrUnconscious() then dead = true; incap = true end end)
-    end
 
     if dead or unarrestable or incap then
         local rep = false

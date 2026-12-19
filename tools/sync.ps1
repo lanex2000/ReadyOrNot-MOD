@@ -24,7 +24,7 @@ $gamePaksDir = Join-Path $GameDir "Content\Paks"
 $gameLuaDir = Join-Path $GameDir "Binaries\Win64\ue4ss\Mods\RoNCombatTweaks\Scripts"
 $allowedTargets = @("clean", "full", "ammo", "zh", "lua")
 
-if (-not (Test-Path -LiteralPath $repak)) { throw "找不到 repak.exe: $repak" }
+if (-not $PackOnly -and -not (Test-Path -LiteralPath $GameDir)) { throw "游戏目录不存在，请检查 -GameDir 或 RON_GAME_DIR: $GameDir" }
 if (-not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
 
 $items = @()
@@ -60,6 +60,7 @@ function Test-SameFileBytes {
 
 function Invoke-Pack {
     param([string]$SrcDir, [string]$PakName, [string[]]$SubDirs)
+    if (-not (Test-Path -LiteralPath $repak)) { throw "找不到 repak.exe: $repak" }
     $stage = Join-Path $env:TEMP ("ron_stage_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
     $tmpPak = Join-Path $outDir ($PakName + ".tmp")
     try {
@@ -87,8 +88,8 @@ function Invoke-Pack {
         Write-Host ("[PACK] {0}: {1} files, {2}KB" -f $PakName, $cnt, $kb)
         return $outPak
     } finally {
-        Remove-DirRecycle $stage
-        Remove-FileRecycle $tmpPak
+        try { Remove-DirRecycle $stage } catch { Write-Warning ("清理临时目录失败: {0}" -f $_.Exception.Message) }
+        try { Remove-FileRecycle $tmpPak } catch { Write-Warning ("清理临时包失败: {0}" -f $_.Exception.Message) }
     }
 }
 
@@ -106,7 +107,7 @@ function Sync-And-Verify {
         if (-not (Test-SameFileBytes $SrcFile $DstFile)) { throw "落盘逐字节校验失败 $Label" }
         Write-Host ("[SYNC] {0}: OK (逐字节一致)" -f $Label)
     } finally {
-        Remove-FileRecycle $tmp
+        try { Remove-FileRecycle $tmp } catch { Write-Warning ("清理同步临时件失败: {0}" -f $_.Exception.Message) }
     }
 }
 
@@ -127,16 +128,16 @@ $wantFull  = $items -contains "full"
 if ($wantClean) {
     $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\v1.6-clean") -PakName "pakchunk1600-Mod_RoN_Custom_Clean_P.pak" -SubDirs @("Config", "Content", "Plugins")
     if (-not $PackOnly) {
-        Remove-ConflictPak "pakchunk1600-Mod_RoN_Custom_Full_P.pak"
         Sync-And-Verify -Label "1600-clean" -SrcFile $pak -DstFile (Join-Path $gameModsDir "pakchunk1600-Mod_RoN_Custom_Clean_P.pak")
+        Remove-ConflictPak "pakchunk1600-Mod_RoN_Custom_Full_P.pak"
     }
 }
 
 if ($wantFull) {
     $pak = Invoke-Pack -SrcDir (Join-Path $repo "mods\v1.6-full") -PakName "pakchunk1600-Mod_RoN_Custom_Full_P.pak" -SubDirs @("Config", "Content", "Plugins")
     if (-not $PackOnly -and -not $wantClean) {
-        Remove-ConflictPak "pakchunk1600-Mod_RoN_Custom_Clean_P.pak"
         Sync-And-Verify -Label "1600-full" -SrcFile $pak -DstFile (Join-Path $gameModsDir "pakchunk1600-Mod_RoN_Custom_Full_P.pak")
+        Remove-ConflictPak "pakchunk1600-Mod_RoN_Custom_Clean_P.pak"
     } elseif (-not $PackOnly) {
         Write-Host "[INFO] all 模式下 Full 版已打包至 out 备用，游戏内保持 Clean 版"
     }
