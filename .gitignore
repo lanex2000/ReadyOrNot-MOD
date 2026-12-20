@@ -16,8 +16,4 @@ out/*.pak
 build/**/*.uasset
 build/**/*.uexp
 
-# 成品 mod 包入库(方便直接取用)
-!out/pakchunk1600-Mod_RoN_Custom_Clean_P.pak
-!out/pakchunk1600-Mod_RoN_Custom_Full_P.pak
-!out/pakchunk1610-Mod_AmmoExpansion_P.pak
-!out/pakchunk1620-Mod_ZH_Fix_P.pak
+# 成品 mod 包走 GitHub Releases 分发，不入库
